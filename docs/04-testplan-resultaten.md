@@ -3,8 +3,8 @@
 | ID | Test | Route 1 | Route 2 | Bewijs |
 | --- | --- | --- | --- | --- |
 | A01 | Azure Foundation | Geslaagd | | P01 |
-| A02 | Entra Reader | | | |
-| A03 | Entra Operator | | | |
+| A02 | Entra Reader | Geslaagd | | E06 |
+| A03 | Entra Operator | Geslaagd | | E04, E05 |
 | A04 | Subnetting | | | |
 | A05 | Web naar App | | | |
 | A06 | IP flow verify | | | |

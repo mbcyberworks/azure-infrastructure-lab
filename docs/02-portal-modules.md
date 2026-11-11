@@ -13,3 +13,15 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 **Wat misging.** Mijn eerste budget kwam op het billing account terecht. In het formulier ligt de scope vast: je kiest hem op de pagina Budgets, voordat je op Add klikt. Ik heb het budget opnieuw gemaakt op de subscription en het oude verwijderd.
 
 **Test A01.** `az group show -n rg-mh-portal` toont de resource group in swedencentral met de drie tags. Bewijs: P01, P02 en P03.
+
+## Module 02: Entra ID en Azure RBAC
+
+**Wat ik bouwde.** Drie testgebruikers, mh-operator, mh-viewer en mh-reader, en drie security groups met toegewezen lidmaatschap. MH-LAB-Operators kreeg Contributor op rg-mh-portal en MH-LAB-Viewers kreeg Reader. MH-LAB-Storage-Readers krijgt zijn rol in module 06, op het storage account.
+
+**Waarom groepen.** Rechten hangen aan een groep en niet aan een persoon. Een nieuwe medewerker zet ik in de juiste groep, zonder opnieuw rollen toe te wijzen.
+
+**Rechten van mijn eigen account.** Global Administrator in Entra ID om gebruikers en groepen te maken, en Owner op de subscription om rollen toe te wijzen. Global Administrator alleen geeft geen rechten op Azure-resources.
+
+**Tests.** A02: mh-viewer kreeg AuthorizationFailed bij het toevoegen van een tag aan rg-mh-portal. A03: mh-operator kon dezelfde tag wel toevoegen. Daarna heb ik de tag weer verwijderd.
+
+**Wat me opviel.** mh-reader zag geen enkele resource group: zonder rol heb je geen zicht. Check access toonde bij mh-viewer de scope This resource, omdat de rol direct op de resource group staat en via de groep binnenkomt.
