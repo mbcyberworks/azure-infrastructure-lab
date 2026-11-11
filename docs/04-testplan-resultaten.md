@@ -2,7 +2,7 @@
 
 | ID | Test | Route 1 | Route 2 | Bewijs |
 | --- | --- | --- | --- | --- |
-| A01 | Azure Foundation | | | |
+| A01 | Azure Foundation | Geslaagd | | P01 |
 | A02 | Entra Reader | | | |
 | A03 | Entra Operator | | | |
 | A04 | Subnetting | | | |
