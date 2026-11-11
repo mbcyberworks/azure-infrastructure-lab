@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.pfx
+*.key
+*.local.bicepparam
+.azure/
+.vscode/*.log

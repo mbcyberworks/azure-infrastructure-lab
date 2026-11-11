@@ -1,0 +1,56 @@
+# Klantopdracht
+
+## De klant
+
+Merelhof Logistiek is een fictief logistiek bedrijf met twintig medewerkers. Het bedrijf wil een eenvoudige webapplicatie met een backend die niet vanaf internet bereikbaar is. Medewerkers moeten documenten kunnen inzien, zoals vrachtbrieven en pakbonnen. Rechten lopen via groepen, en de omgeving moet bewaakt worden en na een fout te herstellen zijn.
+
+Ik bouw geen Microsoft 365-omgeving en geen kantoornetwerk. Drie testgebruikers zijn genoeg om te laten zien dat het rechtenmodel werkt. Alle documenten in dit lab zijn dummydata.
+
+## Gebruikersrollen
+
+| Groep | Taak | Azure-rol |
+| --- | --- | --- |
+| Operators | Beheren de omgeving | Contributor op de resource group |
+| Viewers | Kijken mee, maar wijzigen niets | Reader op de resource group |
+| Storage Readers | Lezen alleen documenten | Storage Blob Data Reader op het storage account |
+
+De backend-VM leest documenten met zijn eigen managed identity. Daardoor staat er nergens een wachtwoord of sleutel in de code.
+
+Shared Key-toegang staat uit, zodat een Contributor niet met de accountsleutel bij de documenten kan. Een Contributor kan die instelling wel weer aanzetten. Het is dus een controle op sleutelgebruik en geen garantie tegen een kwaadwillende beheerder.
+
+## Appverkeer
+
+Alleen het IP-adres van de beheerder mag de web-VM bereiken, via SSH voor beheer en via HTTP om de website te testen. De web-VM stuurt verzoeken door naar de backend op TCP-poort 8080. De backend heeft geen publiek IP-adres en is vanaf internet niet bereikbaar. Andere bronnen in het netwerk worden op poort 8080 expliciet geweigerd.
+
+De backend leest documenten uit Blob Storage via een private endpoint, zodat dat verkeer binnen het VNet blijft. Van buitenaf is de opslag niet bereikbaar, omdat public network access uitstaat.
+
+De volledige verkeersmatrix staat in [01-architectuur-ipplan.md](01-architectuur-ipplan.md).
+
+## Acceptatietests
+
+Alle vijftien tests staan in [04-testplan-resultaten.md](04-testplan-resultaten.md). Deze vijf laten het best zien of het ontwerp werkt:
+
+| Test | Wat het bewijst |
+| --- | --- |
+| A05 | De frontend krijgt via TCP 8080 antwoord van de backend. |
+| A06 | Een andere bron in het VNet komt niet bij poort 8080. Dat controleer ik met IP flow verify, een gesimuleerde test met bron 10.20.3.10. |
+| A08 | De gewone Blob-naam verwijst vanaf de backend naar een privé-IP-adres. |
+| A09 | De backend leest een document met zijn managed identity, zonder sleutel of wachtwoord. |
+| A10 | Van buiten het netwerk kan niemand de documenten lezen. |
+
+## Kostenrisico's en regio
+
+Deze onderdelen kunnen geld blijven kosten:
+
+- VM's, zolang ze draaien. Na elke sessie zet ik ze op deallocated.
+- Schijven, ook als de VM uit staat.
+- Het publieke IP-adres van de web-VM.
+- De private endpoint.
+- De Log Analytics workspace, op basis van de hoeveelheid ingelezen data.
+- Backups in de Recovery Services vault.
+
+Een budget-alert waarschuwt bij oplopende kosten, maar stopt niets. Aan het eind verwijder ik beide resource groups en de testgebruikers.
+
+Ik gebruik Sweden Central voor beide routes. De regio ligt in de EU en West Europe was op mijn subscription niet beschikbaar.
+
+Voor de VM's werd het `Standard_D2as_v4`, met 2 vCPU's en 8 GB geheugen. De goedkopere B-serie is in deze regio niet beschikbaar voor mijn subscription, en voor de opvolger DASv5 staat mijn quota op 0. De DASv4-familie heeft een limiet van 10 vCPU's, ruim genoeg voor twee VM's.
