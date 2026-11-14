@@ -65,3 +65,8 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** met project zie ik in Cost analysis wat dit lab kost, los van de rest van mijn subscription. Met owner weet ik wie verantwoordelijk is. Met environment houd ik lab en productie uit elkaar.
 **Afweging:** zonder policy moet ik ze bij elke resource zelf invullen. Dat ging bij vnet-mh en nsg-web mis. In productie wijs ik daarvoor een Azure Policy toe.
+
+### 14. Demo-website alleen bereikbaar vanaf mijn eigen IP-adres
+
+**Waarom:** de demo-app heeft geen inlog. Via de frontend kan iedereen die de website bereikt het document uit Blob Storage lezen. Ook draait de website op gewoon HTTP zonder WAF, en de klant vraagt om een applicatie voor medewerkers, niet voor het publiek.
+**Afweging:** niemand anders kan de demo bekijken. In productie zou ik de app achter Application Gateway met WAF zetten, alleen HTTPS toestaan en gebruikers laten inloggen met Entra ID.
