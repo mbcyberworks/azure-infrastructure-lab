@@ -50,9 +50,9 @@ Azure reserveert in elk subnet vijf adressen: .0 voor het netwerk, .1 voor de ga
 | vm-mh-app | Blob via pe-mh-blob | TCP 443 | Toegestaan | Private endpoint, Private DNS en Storage Blob Data Reader |
 | Externe client | Blob Storage | TCP 443 | Geweigerd | Public network access uit |
 
-Een subnet alleen zorgt niet voor scheiding. Elke NSG heeft de standaardregel AllowVNetInBound (65000), die al het verkeer binnen het VNet toelaat. Daarom staat op nsg-app eerst een allow voor snet-web op prioriteit 100, en daarna een expliciete deny voor de rest van het VNet op prioriteit 200. De laagste prioriteit wordt het eerst bekeken.
+Een subnet alleen zorgt niet voor scheiding. Elke NSG heeft de standaardregel AllowVNetInBound (65000), die al het verkeer binnen het VNet toelaat. Daarom staat op nsg-app eerst een allow voor snet-web op prioriteit 100 en daarna een expliciete deny voor de rest van het VNet op prioriteit 200. De laagste prioriteit wordt het eerst bekeken.
 
-De regel met 10.20.3.10 test ik met IP flow verify. Dat is een gesimuleerde beslissing over een pakket, en geen echt pakket van een derde machine.
+De regel met 10.20.3.10 test ik met IP flow verify. Dat is een gesimuleerde beslissing over een pakket en geen echt pakket van een derde machine.
 
 ## Naamconventie
 
