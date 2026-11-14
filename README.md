@@ -36,6 +36,7 @@ De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang to
 | Storingen | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) |
 | Kosten en cleanup | [docs/06-kosten-cleanup.md](docs/06-kosten-cleanup.md) |
 | Vergelijking van de routes | [docs/07-routevergelijking.md](docs/07-routevergelijking.md) |
+| Ontwerpkeuzes | [docs/08-ontwerpkeuzes.md](docs/08-ontwerpkeuzes.md) |
 
 ## Uitrollen
 
