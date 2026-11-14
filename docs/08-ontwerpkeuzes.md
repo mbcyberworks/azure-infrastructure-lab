@@ -46,3 +46,22 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** de B-serie is in Sweden Central niet beschikbaar voor mijn subscription en de quota voor DASv5 staat op 0. DASv4 heeft een limiet van 10 vCPU's, genoeg voor twee VM's. De nieuwere v6-groottes werken alleen met NVMe-schijven, wat extra instellingen vraagt.
 **Afweging:** duurder dan een B-serie, dus deze VM's draaien alleen als ik oefen.
+### 10. Expliciete deny op poort 8080 voor de rest van het VNet
+
+**Waarom:** AllowVNetInBound laat anders elk subnet bij de backend. Pas de deny zorgt dat alleen snet-web erbij kan.
+**Afweging:** de deny geldt alleen voor poort 8080. Andere poorten binnen het VNet blijven open via AllowVNetInBound. In productie zou ik onderaan een brede deny voor alle poorten vanaf VirtualNetwork zetten. De deny weigert ook health probes van een Azure Load Balancer op poort 8080. Komt er een load balancer voor de backend, dan zet ik op prioriteit 150 een allow vanaf de service tag AzureLoadBalancer.
+
+### 11. Bron 10.20.1.0/24 en de service tag VirtualNetwork
+
+**Waarom:** het hele web-subnet mag bij de backend, zodat een tweede web-VM geen nieuwe regel nodig heeft. De service tag beweegt mee als de adresruimte groeit of als er later een VNet wordt gekoppeld.
+**Afweging:** alleen 10.20.1.10 toestaan zou strenger zijn. Dan pas ik de regel wel bij elke nieuwe web-VM aan.
+
+### 12. NSG's op subnetten, niet op NIC's, en geen NSG op snet-private-endpoints
+
+**Waarom:** op subnetniveau regel ik het op één plek voor alle VM's in dat subnet. Een NSG werkt voor private endpoints alleen als ik network policies aanzet. Dat valt buiten dit lab.
+**Afweging:** een uitzondering voor één VM kan alleen met een extra NSG op die NIC. Toegang tot de opslag regel ik met DNS, RBAC en public network access.
+
+### 13. Drie vaste tags op elke resource
+
+**Waarom:** met project zie ik in Cost analysis wat dit lab kost, los van de rest van mijn subscription. Met owner weet ik wie verantwoordelijk is. Met environment houd ik lab en productie uit elkaar.
+**Afweging:** zonder policy moet ik ze bij elke resource zelf invullen. Dat ging bij vnet-mh en nsg-web mis. In productie wijs ik daarvoor een Azure Policy toe.

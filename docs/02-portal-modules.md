@@ -35,3 +35,14 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 **Kosten.** DDoS Network Protection, Bastion en Firewall heb ik uitgelaten. Een VNet en subnetten zijn gratis.
 
 **Controle.** `az network vnet subnet list` toont drie subnetten zonder overlap, met default outbound access alleen op snet-app. Bewijs: P04 en P05.
+## Module 04: NSG-regels
+
+**Wat ik bouwde.** Twee Network Security Groups. nsg-web op snet-web laat SSH op poort 22 en HTTP op poort 80 alleen toe vanaf mijn eigen IP-adres. nsg-app op snet-app staat TCP 8080 toe vanaf snet-web op prioriteit 100 en weigert TCP 8080 vanaf de rest van het VNet op prioriteit 200.
+
+**Waarom de deny.** De standaardregel AllowVNetInBound op prioriteit 65000 laat al het verkeer binnen het VNet toe. Zonder de deny kon elk subnet bij poort 8080 van de backend. De allow voor snet-web heeft een lager nummer dan de deny, zodat de web-VM er als eerste doorheen komt.
+
+**Waarschuwingen in de portal.** Bij de deny gaf de portal twee meldingen. De eerste: de service tag VirtualNetwork omvat ook 168.63.129.16, het adres waarvandaan een Azure Load Balancer zijn health probes stuurt. De tweede: de deny gaat vóór AllowVNetInBound. In dit lab hebben ze geen gevolgen, omdat er geen load balancer voor de backend staat en de deny alleen poort 8080 raakt.
+
+**Wat misging.** Bij de eerste regel vulde ik poort 22 in als bronpoort en 8080 als bestemmingspoort. De bronpoort kiest de client zelf, dus die blijft op *. De poort van de dienst hoort bij de bestemming. Het protocol stond twee keer op Any in plaats van TCP. Ook ontbraken de tags op vnet-mh en nsg-web, omdat resources ze niet overnemen van hun resource group. Ik heb ze met één CLI-lus alsnog gezet. In productie zou ik dit afdwingen met de Azure Policy "Inherit a tag from the resource group if missing".
+
+**Controle.** `az network nsg rule list` toont de verwachte regels en beide NSG's hangen aan het juiste subnet. Het echte verkeer test ik in module 05, als de VM's bestaan. Bewijs: P06, P07 en P08.
