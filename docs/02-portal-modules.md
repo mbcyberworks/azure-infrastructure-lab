@@ -34,6 +34,4 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 
 **Kosten.** DDoS Network Protection, Bastion en Firewall heb ik uitgelaten. Een VNet en subnetten zijn gratis.
 
-**Wat me opviel.** De portal slaat het bereik van een subnet op in addressPrefixes in plaats van addressPrefix. Mijn eerste CLI-query liet daardoor geen bereik zien.
-
 **Controle.** `az network vnet subnet list` toont drie subnetten zonder overlap, met default outbound access alleen op snet-app. Bewijs: P04 en P05.
