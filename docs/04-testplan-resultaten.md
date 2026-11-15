@@ -5,9 +5,9 @@
 | A01 | Azure Foundation | Geslaagd | | P01 |
 | A02 | Entra Reader | Geslaagd | | E06 |
 | A03 | Entra Operator | Geslaagd | | E04, E05 |
-| A04 | Subnetting | | | |
-| A05 | Web naar App | | | |
-| A06 | IP flow verify | | | |
+| A04 | Subnetting | Geslaagd | | P09, P10 |
+| A05 | Web naar App | Geslaagd | | P11 |
+| A06 | IP flow verify | Geslaagd | | P26, P26b |
 | A07 | Azure Storage | | | |
 | A08 | Private Endpoint en DNS | | | |
 | A09 | Managed Identity | | | |

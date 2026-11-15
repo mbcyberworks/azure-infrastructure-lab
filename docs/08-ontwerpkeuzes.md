@@ -30,7 +30,7 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 ### 6. Backend zonder publiek IP-adres
 
 **Waarom:** alleen de frontend hoeft bereikbaar te zijn. Elk publiek IP-adres is een extra ingang.
-**Afweging:** de backend beheer ik met Run Command in plaats van SSH.
+**Afweging:** de backend beheer ik met Run Command in plaats van SSH. Run Command voert scripts uit als root. Iedereen met de rol Contributor of Virtual Machine Contributor kan Run Command ook gebruiken en heeft daarmee feitelijk root op de VM. In dit lab geldt dat ook voor de groep MH-LAB-Operators.
 
 ### 7. Default outbound access alleen op snet-app
 
@@ -68,5 +68,20 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 ### 14. Demo-website alleen bereikbaar vanaf mijn eigen IP-adres
 
-**Waarom:** de demo-app heeft geen inlog. Via de frontend kan iedereen die de website bereikt het document uit Blob Storage lezen. Ook draait de website op gewoon HTTP zonder WAF, en de klant vraagt om een applicatie voor medewerkers, niet voor het publiek.
+**Waarom:** de demo-website heeft geen inlog en draait op gewoon HTTP zonder WAF. De klant vraagt om een applicatie voor medewerkers, niet voor het publiek.
 **Afweging:** niemand anders kan de demo bekijken. In productie zou ik de app achter Application Gateway met WAF zetten, alleen HTTPS toestaan en gebruikers laten inloggen met Entra ID.
+
+### 15. Vaste private IP-adressen, ingesteld op de netwerkkaart
+
+**Waarom:** mijn IP-plan en de configuratie van Nginx gaan uit van 10.20.1.10 en 10.20.2.10. Met Static kies ik het adres zelf. Ik stel het in Azure in en niet in Ubuntu, zodat de VM via DHCP het juiste adres krijgt.
+**Afweging:** Nginx verwijst naar een IP-adres. In productie zou ik een naam in een private DNS zone gebruiken, zodat een nieuwe backend geen aanpassing in Nginx vraagt.
+
+### 16. Auto-shutdown om 21:00 op beide VM's
+
+**Waarom:** de VM's kosten geld zolang ze draaien. Vergeet ik ze na een sessie uit te zetten, dan worden ze om 21:00 alsnog gedeallocate.
+**Afweging:** het is een vangnet. Na elke sessie zet ik de VM's zelf uit. In productie past auto-shutdown alleen bij test- en ontwikkelomgevingen.
+
+### 17. Een eenvoudige demo-workload in plaats van een echte applicatie
+
+**Waarom:** het lab gaat over het netwerk, de rechten en de opslag. Om dat te testen heb ik alleen een dienst nodig die op de juiste poort antwoordt. Nginx op vm-mh-web speelt de frontend en stuurt /api/ door naar de backend. Op vm-mh-app geeft de ingebouwde webserver van Python een vast antwoord op poort 8080. Zo zie ik direct of verkeer aankomt, geweigerd wordt of verdwijnt. Met een echte applicatie zou ik bij een fout niet meteen weten of het aan het netwerk ligt of aan de code.
+**Afweging:** dit is geen productieopstelling. Python raadt zijn ingebouwde webserver zelf af voor productie, omdat die alleen basale beveiligingscontroles doet. Er is ook geen HTTPS en geen inlog. Voor een echte applicatie van Merelhof zou ik App Service of containers gebruiken, met HTTPS en inloggen via Entra ID.

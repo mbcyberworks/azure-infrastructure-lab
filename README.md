@@ -50,4 +50,6 @@ az deployment group create -g rg-mh-bicep --name mh-init --parameters bicep/main
 
 Dit is een lab met alleen dummydata. Geen enkele sleutel of wachtwoord staat in deze repository.
 
+De scripts in dit project zijn met AI gemaakt.
+
 Geschreven door Maurice Boon. Meer op [mbcyberworks.nl](https://mbcyberworks.nl).

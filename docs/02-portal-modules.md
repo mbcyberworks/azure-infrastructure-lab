@@ -46,3 +46,25 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 **Wat misging.** Bij de eerste regel vulde ik poort 22 in als bronpoort en 8080 als bestemmingspoort. De bronpoort kiest de client zelf, dus die blijft op *. De poort van de dienst hoort bij de bestemming. Het protocol stond twee keer op Any in plaats van TCP. Ook ontbraken de tags op vnet-mh en nsg-web, omdat resources ze niet overnemen van hun resource group. Ik heb ze met één CLI-lus alsnog gezet. In productie zou ik dit afdwingen met de Azure Policy "Inherit a tag from the resource group if missing".
 
 **Controle.** `az network nsg rule list` toont de verwachte regels en beide NSG's hangen aan het juiste subnet. Het echte verkeer test ik in module 05, als de VM's bestaan. Bewijs: P06, P07 en P08.
+
+## Module 05: Virtual machines en demo-workload
+
+**Wat ik bouwde.** Twee Ubuntu 24.04-VM's van het type Standard_D2as_v4, met een SSH-sleutel voor de gebruiker labadmin. vm-mh-web staat in snet-web op 10.20.1.10 en heeft het publieke IP-adres pip-mh-web. vm-mh-app staat in snet-app op 10.20.2.10 en heeft geen publiek IP-adres. Beide adressen staan op Static op de netwerkkaart. Op beide VM's staat auto-shutdown om 21:00 met een e-mail vooraf. Disk, netwerkkaart en publiek IP-adres verdwijnen mee als ik de VM verwijder.
+
+**Workload.** Op vm-mh-web draait Nginx op poort 80. Nginx stuurt alles onder /api/ door naar 10.20.2.10:8080. Op vm-mh-app draait de ingebouwde webserver van Python als systemd-dienst mh-backend op poort 8080. Die geeft een vast JSON-antwoord terug. De backend heeft geen publiek IP-adres, dus ik beheer hem met Run Command.
+
+**Waarschuwingen in de portal.** Bij vm-mh-app meldde de portal dat de VM een default outbound IP heeft. Dat is de bewuste labafwijking uit ontwerpkeuze 7. Met Run Command zag ik dat de VM naar buiten gaat via een adres van Microsoft dat niet in mijn resource group staat. Bij de effective security rules stond daarnaast een Azure Virtual Network Manager met de regel DefaultIPv6OutboundDeny. In het Activity Log vond ik geen create-event voor deze resource. Ik ga er daarom van uit dat Azure hem zelf heeft aangemaakt. De regel blokkeert alleen uitgaand IPv6-verkeer naar een paar adressen van Microsoft. Mijn VNet gebruikt alleen IPv4, dus het lab merkt er niets van.
+
+**Wat misging.** Bij vm-mh-app stond NIC network security group op Basic in plaats van None. De portal maakte daardoor de NSG vm-mh-app-nsg aan op de netwerkkaart. In de effective security rules zag ik toen twee NSG's. Het verkeer werkte nog, omdat AllowVNetInBound in die extra NSG het verkeer binnen het VNet doorliet. Toch ging het in tegen ontwerpkeuze 12, dus ik heb de NSG losgekoppeld en verwijderd.
+
+**Test A04.** Beide VM's staan in het juiste subnet met een vast adres uit het IP-plan. vm-mh-app heeft geen publiek IP-adres. Bewijs: P09 en P10.
+
+**Test A05.** Vanaf mijn laptop gaf /api/ het antwoord van de backend. Het verzoek ging naar vm-mh-web op poort 80 en van daar naar vm-mh-app op poort 8080. Poort 8080 op het publieke IP-adres gaf een timeout, omdat nsg-web daar geen regel voor heeft. SSH vanaf mijn eigen IP-adres werkte. Bewijs: P11.
+
+**Test A06.** Met IP flow verify heb ik drie pakketten naar vm-mh-app gesimuleerd. Een pakket van 10.20.1.10 naar poort 8080 kreeg Allowed door Allow-8080-From-Web. Een pakket van 10.20.3.10 naar poort 8080 kreeg Denied door Deny-8080-From-VNet. Op 10.20.3.10 staat geen VM. IP flow verify berekent alleen welke regel zou beslissen. Een pakket van 10.20.1.10 naar poort 22 kreeg Allowed door AllowVnetInBound. Dat is de afweging uit ontwerpkeuze 10: de deny geldt alleen voor 8080. Bewijs: P26 en P26b.
+
+**Refused en timeout.** Ik heb de verbinding tussen web en app op twee manieren verbroken. Met de backend gestopt gaf /api/ binnen 0,06 seconden een 502. De app-VM weigerde de verbinding meteen, omdat er niets op 8080 luisterde. Met een tijdelijke outbound deny in nsg-web gaf /api/ na 5,07 seconden een 504. Het pakket werd weggegooid en Nginx wachtte zijn timeout van 5 seconden af. IP flow verify op de inbound van vm-mh-app gaf daarbij nog steeds Allowed. Pas de outbound-test op vm-mh-web toonde de deny. Bij een netwerkprobleem controleer ik dus beide kanten. Een deny in nsg-app boven de allow kon niet, omdat een NSG-prioriteit minimaal 100 is en dat nummer al door de allow werd gebruikt.
+
+**Egress.** Met Run Command op vm-mh-app werkten apt-get update en een HTTPS-verzoek naar de Ubuntu-repository. De backend kan dus zonder publiek IP-adres naar buiten. Bewijs: P27.
+
+**Temp disk.** Ik schreef een bestand naar /mnt op de temp disk en een bestand in de thuismap op de OS-disk. Na deallocate en opnieuw starten was het bestand op de temp disk weg en stond het andere bestand er nog. mh-backend startte vanzelf en /api/ gaf weer 200. Alleen een deallocated VM kost geen rekenkracht meer. Disks en het publieke IP-adres blijven wel geld kosten. Bewijs: P12.
