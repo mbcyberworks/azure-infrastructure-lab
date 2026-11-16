@@ -68,3 +68,17 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 **Egress.** Met Run Command op vm-mh-app werkten apt-get update en een HTTPS-verzoek naar de Ubuntu-repository. De backend kan dus zonder publiek IP-adres naar buiten. Bewijs: P27.
 
 **Temp disk.** Ik schreef een bestand naar /mnt op de temp disk en een bestand in de thuismap op de OS-disk. Na deallocate en opnieuw starten was het bestand op de temp disk weg en stond het andere bestand er nog. mh-backend startte vanzelf en /api/ gaf weer 200. Alleen een deallocated VM kost geen rekenkracht meer. Disks en het publieke IP-adres blijven wel geld kosten. Bewijs: P12.
+
+## Module 06: Azure Storage
+
+**Wat ik bouwde.** Het storage account stmhportal6fee42 in Sweden Central, Standard met LRS. Account key access staat uit en de portal gebruikt standaard Microsoft Entra ID. Anonieme toegang staat uit en alleen HTTPS met minimaal TLS 1.2 is toegestaan. Soft delete voor blobs en containers staat op 7 dagen. Public network access staat tijdelijk open voor alle netwerken. Dat zet ik in module 07 dicht, als de private endpoint er staat. In de private container documenten staat het testbestand test.txt.
+
+**Rechten.** Als Owner kon ik de container aanmaken, maar niet openen. Owner heeft alleen Actions en geen DataActions. Om het testbestand te uploaden gaf ik mezelf tijdelijk Storage Blob Data Contributor op de container. Na de upload heb ik die rol weer verwijderd. De groep MH-LAB-Storage-Readers kreeg Storage Blob Data Reader en Reader op het storage account.
+
+**Lifecycle.** De regel documenten-naar-cool verplaatst blobs in documenten/ naar Cool als ze 30 dagen niet zijn gewijzigd. Bewijs: P15.
+
+**Test A07.** Met de access key gaf de portal de melding "Key based authentication is not permitted on this storage account". Via Microsoft Entra ID lukte de upload wel. Daarna testte ik als mh-reader. Zonder de Reader-rol zag mh-reader geen enkel storage account in de portal. Met Reader erbij kon hij test.txt openen en downloaden. Uploaden mislukte, omdat Storage Blob Data Reader alleen leesrecht geeft. Bewijs: P13, P14 en P28.
+
+**Azure Files.** Azure Files via SMB heeft een account key nodig. Daarom oefende ik op het tijdelijke account stmhfiles6fee42 met de file share share-test. Bij de facturering koos ik pay-as-you-go in plaats van Provisioned v2, omdat ik voor een korte test niet voor gereserveerde capaciteit wil betalen. Het Connect-script koppelt de share via SMB op poort 445. Het zet de account key in leesbare tekst in /etc/smbcredentials en voegt een regel toe aan /etc/fstab. Bewijs: P15b.
+
+**Wat misging.** Bij het aanmaken van de file share stond back-up standaard aan. Azure maakte daardoor de Recovery Services vault vault-mwja5roq aan en zette een AzureBackupProtectionLock op het storage account, waardoor verwijderen werd geweigerd. Ik heb in de vault de back-up gestopt met verwijdering van de back-updata en het storage account losgekoppeld. Daarmee verdween ook de lock en kon ik het account verwijderen. De vault zelf kan nog niet weg. Soft delete staat daar op Always-on. Die stand is niet uit te zetten. De verwijderde back-updata blijft daardoor nog 14 dagen bewaard. Daarnaast voerde ik het Connect-script per ongeluk uit op mijn laptop. Het bestand met de key en de regel in /etc/fstab heb ik daarna verwijderd. Omdat het storage account niet meer bestaat, is die key ook waardeloos.

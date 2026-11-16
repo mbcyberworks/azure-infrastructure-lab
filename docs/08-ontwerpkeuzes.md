@@ -85,3 +85,28 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** het lab gaat over het netwerk, de rechten en de opslag. Om dat te testen heb ik alleen een dienst nodig die op de juiste poort antwoordt. Nginx op vm-mh-web speelt de frontend en stuurt /api/ door naar de backend. Op vm-mh-app geeft de ingebouwde webserver van Python een vast antwoord op poort 8080. Zo zie ik direct of verkeer aankomt, geweigerd wordt of verdwijnt. Met een echte applicatie zou ik bij een fout niet meteen weten of het aan het netwerk ligt of aan de code.
 **Afweging:** dit is geen productieopstelling. Python raadt zijn ingebouwde webserver zelf af voor productie, omdat die alleen basale beveiligingscontroles doet. Er is ook geen HTTPS en geen inlog. Voor een echte applicatie van Merelhof zou ik App Service of containers gebruiken, met HTTPS en inloggen via Entra ID.
+
+### 18. LRS voor het storage account
+
+**Waarom:** het lab bevat alleen dummydata. LRS bewaart drie kopieën in één datacenter en is de goedkoopste vorm van redundantie.
+**Afweging:** valt het datacenter uit, dan zijn de documenten tijdelijk niet bereikbaar. Voor echte vrachtbrieven zou ik ZRS kiezen, zodat de data over drie zones verspreid staat. Moet de data ook een regionale storing overleven, dan GZRS.
+
+### 19. Account key access uit
+
+**Waarom:** een account key geeft volledige toegang tot alle data in het account, zonder dat zichtbaar is wie hem gebruikt. Iedereen met de actie listKeys, zoals een Contributor, kan zo'n key opvragen en daarmee alle documenten lezen. Zonder keys loopt alle toegang via Entra ID en RBAC. Elke actie staat dan op naam in de logs.
+**Afweging:** account SAS en service SAS werken niet meer, omdat die met de key worden ondertekend. Alleen een user delegation SAS werkt nog. Azure Files via SMB met een key werkt ook niet. Daarom staat de Files-oefening op een apart account.
+
+### 20. Reader en Storage Blob Data Reader voor MH-LAB-Storage-Readers
+
+**Waarom:** de datarol geeft leesrecht op de blobs. De portal toont het storage account alleen aan wie ook een beheerrol heeft, minimaal Reader op het storage account. Zonder Reader zag mh-reader in de portal geen enkel storage account. Beide rollen gelden alleen voor dit storage account.
+**Afweging:** met Reader ziet de groep ook de instellingen van het account. Wijzigen of keys opvragen kan niet. In productie lezen medewerkers documenten via een applicatie en niet via de portal. Dan is de Reader-rol niet nodig.
+
+### 21. Uploadrol tijdelijk en alleen op de container
+
+**Waarom:** ik had alleen schrijfrecht nodig om één testbestand in documenten te zetten. Op de container geldt de rol niet voor andere containers. Na de upload heb ik hem weer verwijderd.
+**Afweging:** als Owner kan ik mezelf deze rol altijd opnieuw geven. Het is dus geen harde grens, maar het is wel zichtbaar in het Activity Log.
+
+### 22. Lifecycle-regel naar Cool na 30 dagen
+
+**Waarom:** vrachtbrieven en pakbonnen worden na een maand bijna niet meer geopend. Cool is goedkoper voor opslag.
+**Afweging:** lezen uit Cool kost meer. Een blob die binnen 30 dagen na het verplaatsen wordt verwijderd, kost toch 30 dagen opslag. Archive heb ik niet gebruikt, omdat een document dan pas na uren weer te lezen is.

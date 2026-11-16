@@ -8,7 +8,7 @@
 | A04 | Subnetting | Geslaagd | | P09, P10 |
 | A05 | Web naar App | Geslaagd | | P11 |
 | A06 | IP flow verify | Geslaagd | | P26, P26b |
-| A07 | Azure Storage | | | |
+| A07 | Azure Storage | Geslaagd | | P13, P14, P28 |
 | A08 | Private Endpoint en DNS | | | |
 | A09 | Managed Identity | | | |
 | A10 | Externe storage-toegang | | | |
