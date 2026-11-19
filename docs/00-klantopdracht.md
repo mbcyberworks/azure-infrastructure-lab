@@ -53,4 +53,4 @@ Een budget-alert waarschuwt bij oplopende kosten, maar stopt niets. Aan het eind
 
 Ik gebruik Sweden Central voor beide routes. De regio ligt in de EU en West Europe was op mijn subscription niet beschikbaar.
 
-Voor de VM's werd het `Standard_D2as_v4`, met 2 vCPU's en 8 GB geheugen. De goedkopere B-serie is in deze regio niet beschikbaar voor mijn subscription en voor de opvolger DASv5 staat mijn quota op 0. De DASv4-familie heeft een limiet van 10 vCPU's, ruim genoeg voor twee VM's.
+Voor de VM's werd het `Standard_D2ads_v6`, met 2 vCPU's en 8 GB geheugen. De goedkopere B-serie is in deze regio niet beschikbaar voor mijn subscription. Eerst gebruikte ik de `Standard_D2as_v4`, maar daarvoor vond Azure na een tijd geen capaciteit meer. Ontwerpkeuze 9 legt uit hoe dat ging.

@@ -42,10 +42,11 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 **Waarom:** Bastion kost per uur. SSH en HTTP staan alleen open voor mijn eigen IP-adres.
 **Afweging:** verandert mijn thuis-IP, dan moet ik de NSG-regels bijwerken.
 
-### 9. Standard_D2as_v4 voor de VM's
+### 9. Standard_D2ads_v6 voor de VM's
 
-**Waarom:** de B-serie is in Sweden Central niet beschikbaar voor mijn subscription en de quota voor DASv5 staat op 0. DASv4 heeft een limiet van 10 vCPU's, genoeg voor twee VM's. De nieuwere v6-groottes werken alleen met NVMe-schijven, wat extra instellingen vraagt.
-**Afweging:** duurder dan een B-serie, dus deze VM's draaien alleen als ik oefen.
+**Waarom:** de B-serie is in Sweden Central niet beschikbaar voor mijn subscription en de quota voor DASv5 staat op 0. Eerst koos ik Standard_D2as_v4, omdat v6 alleen met NVMe werkt en ik dacht dat dat extra werk zou geven.
+**Afweging:** achteraf was dat een verkeerde inschatting. Na een paar dagen deallocate vond Azure in Sweden Central geen capaciteit meer voor de D2as_v4. Ik heb beide VM's omgezet naar Standard_D2ads_v6. Bij een nieuwe VM regelt de portal NVMe zelf. Voortaan kies ik de nieuwste generatie die beschikbaar is. Deze VM's draaien alleen als ik oefen.
+
 ### 10. Expliciete deny op poort 8080 voor de rest van het VNet
 
 **Waarom:** AllowVNetInBound laat anders elk subnet bij de backend. Pas de deny zorgt dat alleen snet-web erbij kan.
@@ -110,3 +111,23 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** vrachtbrieven en pakbonnen worden na een maand bijna niet meer geopend. Cool is goedkoper voor opslag.
 **Afweging:** lezen uit Cool kost meer. Een blob die binnen 30 dagen na het verplaatsen wordt verwijderd, kost toch 30 dagen opslag. Archive heb ik niet gebruikt, omdat een document dan pas na uren weer te lezen is.
+
+### 23. Private endpoint in plaats van een service endpoint
+
+**Waarom:** met een service endpoint blijft het verkeer op het netwerk van Azure, maar houdt het storage account een publiek adres en moet de firewall het subnet toelaten. Een private endpoint geeft het storage account een privé-IP in mijn VNet. Daardoor kan public network access helemaal uit.
+**Afweging:** een private endpoint kost geld per uur en per GB. Hij vraagt ook om private DNS. Een service endpoint is gratis.
+
+### 24. Private DNS zone gekoppeld aan vnet-mh
+
+**Waarom:** de gewone naam moet binnen het VNet naar 10.20.3.4 wijzen, zonder dat applicaties een andere naam gebruiken. De zone group op de private endpoint houdt het A-record vanzelf bij.
+**Afweging:** in een omgeving met meerdere VNets en een kantoornetwerk zou ik de zone centraal beheren en Azure DNS Private Resolver gebruiken, zodat ook machines buiten Azure het privé-IP krijgen.
+
+### 25. System-assigned managed identity met alleen de datarol
+
+**Waarom:** de backend leest zonder sleutel of wachtwoord. De identiteit hoort bij vm-mh-app en verdwijnt met de VM. De VM leest via de API en heeft daarom geen Reader-rol nodig.
+**Afweging:** elk proces op de VM kan via IMDS een token ophalen. Wie de VM overneemt, kan dus ook de documenten lezen. Hebben meerdere VM's dezelfde rechten nodig, dan kies ik een user-assigned identity.
+
+### 26. Public network access pas uit na een geslaagde test via de private endpoint
+
+**Waarom:** zolang het publieke endpoint open staat, werkt een client met de verkeerde DNS ook, zonder dat iemand het merkt. Connection troubleshoot liet dat zien. Door eerst het privépad te testen en daarna pas het publieke pad te sluiten, weet ik bij een fout waar het aan ligt.
+**Afweging:** vanaf mijn laptop kan ik geen containers of blobs meer bekijken in de portal. Instellingen en IAM werken wel, die lopen via Azure Resource Manager.

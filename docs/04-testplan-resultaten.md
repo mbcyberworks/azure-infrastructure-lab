@@ -9,9 +9,9 @@
 | A05 | Web naar App | Geslaagd | | P11 |
 | A06 | IP flow verify | Geslaagd | | P26, P26b |
 | A07 | Azure Storage | Geslaagd | | P13, P14, P28 |
-| A08 | Private Endpoint en DNS | | | |
-| A09 | Managed Identity | | | |
-| A10 | Externe storage-toegang | | | |
+| A08 | Private Endpoint en DNS | Geslaagd | | P17, P18, P18b |
+| A09 | Managed Identity | Geslaagd | | E07, E08, P18 |
+| A10 | Externe storage-toegang | Geslaagd | | P19 |
 | A11 | Monitoring | | | |
 | A12 | Recovery | | | |
 | A13 | Troubleshooting | | | |
