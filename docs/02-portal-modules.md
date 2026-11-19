@@ -99,7 +99,7 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 
 **Test A08.** Met Run Command op vm-mh-app gaf getent voor de gewone naam 10.20.3.4. Bewijs: P18.
 
-**Test A09.** Op dezelfde VM vroeg ik bij IMDS een token aan voor Azure Storage en las ik daarmee test.txt. Het antwoord was "vertrouwelijke testdata". Er kwam geen sleutel of wachtwoord aan te pas. Ik toonde alleen de lengte van het token, zodat het token zelf niet in de uitvoer van Run Command staat. Bewijs: E07, E08 en P18.
+**Test A09.** De backend-VM heeft een eigen identiteit in Entra ID. Met Run Command vroeg ik namens die identiteit een tijdelijk token aan bij de Instance Metadata Service (IMDS) van de VM. Met dat token las ik test.txt uit de container documenten. Het antwoord was "vertrouwelijke testdata". Er staat dus nergens een sleutel of wachtwoord op de VM. Het token zelf heb ik niet getoond, alleen de lengte. Wie het token heeft, kan het bestand namelijk lezen zolang het geldig is. Bewijs: E07, E08 en P18.
 
 **Test A10.** Na het uitzetten van public network access kon vm-mh-app het bestand nog steeds lezen. Vanaf mijn laptop gaf een verzoek zonder inlog een 403. Dat bewijst alleen weinig, want anonieme toegang stond al uit. Daarom testte ik ook als mh-reader in de portal. mh-reader heeft de datarol, maar kreeg een 403 met de melding dat de netwerkinstellingen van het storage account de toegang blokkeren. Bewijs: P19.
 
