@@ -25,28 +25,32 @@ flowchart LR
 
 De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang tot documenten, rechten via groepen, monitoring en herstelbaarheid.
 
+## Stand van zaken
+
+| Onderdeel | Status |
+| --- | --- |
+| Route 1, Azure Portal | Module 01 tot en met 07 af |
+| Tests | A01 tot en met A10 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
+| Volgt | Monitoring, back-up en herstel, troubleshooting, de CLI- en Bicep-route en de vergelijking van beide routes |
+
 ## Wat er staat
 
 | Onderdeel | Waar |
 | --- | --- |
 | Klantopdracht en ontwerp | [docs/00-klantopdracht.md](docs/00-klantopdracht.md), [docs/01-architectuur-ipplan.md](docs/01-architectuur-ipplan.md) |
 | Portal-route | [docs/02-portal-modules.md](docs/02-portal-modules.md) |
-| CLI- en Bicep-route | [docs/03-cli-bicep-route.md](docs/03-cli-bicep-route.md), [bicep/](bicep/) |
+| CLI- en Bicep-route | [docs/03-cli-bicep-route.md](docs/03-cli-bicep-route.md) (volgt) |
 | Testresultaten | [docs/04-testplan-resultaten.md](docs/04-testplan-resultaten.md) |
-| Storingen | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) |
-| Kosten en cleanup | [docs/06-kosten-cleanup.md](docs/06-kosten-cleanup.md) |
-| Vergelijking van de routes | [docs/07-routevergelijking.md](docs/07-routevergelijking.md) |
+| Storingen | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) (volgt) |
+| Kosten en cleanup | [docs/06-kosten-cleanup.md](docs/06-kosten-cleanup.md) (volgt) |
+| Vergelijking van de routes | [docs/07-routevergelijking.md](docs/07-routevergelijking.md) (volgt) |
 | Ontwerpkeuzes | [docs/08-ontwerpkeuzes.md](docs/08-ontwerpkeuzes.md) |
 
-## Uitrollen
+## Uitrollen met Bicep
 
-De storage wordt in twee stages uitgerold, omdat het testbestand via Entra ID moet worden geüpload voordat public network access uitgaat.
+Volgt in module 11. Daar rol ik dezelfde omgeving opnieuw uit met Azure CLI en eigen Bicep, in een aparte resource group.
 
-```bash
-source .env
-az deployment group what-if -g rg-mh-bicep --parameters bicep/main.bicepparam
-az deployment group create -g rg-mh-bicep --name mh-init --parameters bicep/main.bicepparam
-```
+## Over dit lab
 
 Dit is een lab met alleen dummydata. Geen enkele sleutel of wachtwoord staat in deze repository.
 

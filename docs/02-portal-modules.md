@@ -2,6 +2,14 @@
 
 Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 
+- [Module 01: Foundation en governance](#module-01-foundation-en-governance)
+- [Module 02: Entra ID en Azure RBAC](#module-02-entra-id-en-azure-rbac)
+- [Module 03: VNet en subnetten](#module-03-vnet-en-subnetten)
+- [Module 04: NSG-regels](#module-04-nsg-regels)
+- [Module 05: Virtual machines en demo-workload](#module-05-virtual-machines-en-demo-workload)
+- [Module 06: Azure Storage](#module-06-azure-storage)
+- [Module 07: Private Endpoint, Private DNS en managed identity](#module-07-private-endpoint-private-dns-en-managed-identity)
+
 ## Module 01: Foundation en governance
 
 **Wat ik bouwde.** De resource group rg-mh-portal in Sweden Central, met de tags project=AzureInfrastructureLab, environment=lab en owner=student. Daarnaast een maandbudget van 30 euro op de subscription, met e-mailmeldingen bij 50, 80 en 100 procent van de werkelijke kosten.
