@@ -131,3 +131,23 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** zolang het publieke endpoint open staat, werkt een client met de verkeerde DNS ook, zonder dat iemand het merkt. Connection troubleshoot liet dat zien. Door eerst het privépad te testen en daarna pas het publieke pad te sluiten, weet ik bij een fout waar het aan ligt.
 **Afweging:** vanaf mijn laptop kan ik geen containers of blobs meer bekijken in de portal. Instellingen en IAM werken wel, die lopen via Azure Resource Manager.
+
+### 27. Static drempel van 60 procent, gemiddeld over 5 minuten
+
+**Waarom:** door het gemiddelde over 5 minuten geeft een korte piek, zoals bij het opstarten, geen alert. Ik koos Static, omdat Dynamic eerst een paar dagen aan meetgegevens nodig heeft en mijn VM's meestal uit staan.
+**Afweging:** 60 procent is laag. Ik koos dat zodat de test snel resultaat gaf. In productie meet ik eerst wat normaal is en leg ik de drempel hoger.
+
+### 28. Eén action group met alleen e-mail
+
+**Waarom:** het lab heeft één beheerder. Een action group staat los van de alert rule, dus andere alerts kunnen hem later ook gebruiken.
+**Afweging:** een mail naar één persoon blijft liggen als die persoon er niet is. In productie zou ik een gedeelde mailbox of een koppeling met een ticketsysteem gebruiken.
+
+### 29. Resource logs van de Blob-dienst naar law-mh
+
+**Waarom:** het Activity Log toont alleen beheeracties. Wie een document leest, zie ik alleen in de resource logs. Ik stuur StorageRead, StorageWrite en StorageDelete door. Dan zie ik per actie welke identiteit het was, vanaf welk IP en hoe die identiteit inlogde.
+**Afweging:** elke leesactie wordt een regel in de workspace en ik betaal per GB. Bij veel verkeer loopt dat op. Voor lang bewaren, bijvoorbeeld voor een audit, zou ik de logs ook naar een goedkoper storage account sturen.
+
+### 30. Activity Log niet doorgestuurd naar law-mh
+
+**Waarom:** Azure bewaart het Activity Log 90 dagen. Voor dit lab is dat genoeg.
+**Afweging:** in productie stuur ik het Activity Log wel naar een workspace. Dan bewaar ik het langer en kan ik beheeracties en leesacties in één query naast elkaar zetten.

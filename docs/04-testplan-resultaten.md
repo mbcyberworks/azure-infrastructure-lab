@@ -12,7 +12,7 @@
 | A08 | Private Endpoint en DNS | Geslaagd | | P17, P18, P18b |
 | A09 | Managed Identity | Geslaagd | | E07, E08, P18 |
 | A10 | Externe storage-toegang | Geslaagd | | P19 |
-| A11 | Monitoring | | | |
+| A11 | Monitoring | Geslaagd | | P20, P21, P22 |
 | A12 | Recovery | | | |
 | A13 | Troubleshooting | | | |
 | A14 | Bicep parity | | | |
