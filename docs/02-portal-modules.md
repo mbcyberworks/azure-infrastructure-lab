@@ -10,7 +10,6 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 - [Module 06: Azure Storage](#module-06-azure-storage)
 - [Module 07: Private Endpoint, Private DNS en managed identity](#module-07-private-endpoint-private-dns-en-managed-identity)
 - [Module 08: Monitoring en alerts](#module-08-monitoring-en-alerts)
-- [Module 08: Monitoring en alerts](#module-08-monitoring-en-alerts)
 
 ## Module 01: Foundation en governance
 
@@ -110,24 +109,6 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 **Wat misging.** Na een paar dagen deallocate startten beide VM's niet meer. Azure gaf AllocationFailed, omdat er in Sweden Central geen capaciteit was voor de Standard_D2as_v4. Wachten hielp niet. Ik heb beide VM's omgezet naar Standard_D2ads_v6, de huidige generatie. Die werkt alleen met NVMe, dus ik heb in hetzelfde commando de schijfcontroller van SCSI naar NVMe omgezet. De OS-disk ondersteunde dat al. Disk, vast IP-adres, managed identity en backend bleven behouden. Wel is de temp disk veranderd: die heet nu /dev/nvme1n1 en wordt niet meer vanzelf aan /mnt gekoppeld. Een bestand in /mnt komt nu op de OS-disk terecht.
 
 **Grens van deze controle.** Een Contributor kan Shared Key en public network access weer aanzetten. Dit bewijst dus dat het lab nu zonder sleutels en zonder publiek pad werkt, niet dat een kwaadwillende Contributor nooit bij de data kan.
-
-## Module 08: Monitoring en alerts
-
-**Wat ik bouwde.** De action group ag-mh-beheer, de alert rule alert-web-cpu op vm-mh-web, de Log Analytics workspace law-mh in Sweden Central en de diagnostic setting diag-blob-law op de Blob-dienst van stmhportal6fee42.
-
-**Activity Log.** In Monitor → Activity log zocht ik op wanneer ik in module 07 public network access had uitgezet. De gebeurtenis "Update Storage Account Create" zag ik eerst niet. Hij stond gegroepeerd onder een controle van Azure Policy en kwam pas tevoorschijn toen ik die regel openklapte. Change history liet zien wat er precies veranderde: publicNetworkAccess ging van Enabled naar Disabled en networkAcls.defaultAction van Allow naar Deny. Het Activity Log toont alleen beheeracties. Wie een bestand leest, staat er niet in. Bewijs: P20.
-
-**Metrics.** Percentage CPU en Available Memory Bytes van vm-mh-web zijn host metrics. Azure meet ze buiten de VM, zonder agent. Zolang de VM gedeallocate was, waren er geen meetpunten. De portal tekende daar een stippellijn.
-
-**Alert.** De action group ag-mh-beheer stuurt een mail naar mijn adres. Een nieuw adres moest ik eerst bevestigen met een eenmalige code. Zonder die bevestiging krijgt het adres geen meldingen. De alert rule alert-web-cpu kijkt elke minuut naar de gemiddelde CPU over de laatste 5 minuten. Boven 60 procent gaat hij af.
-
-**Test A11.** Met Run Command liet ik beide vCPU's van vm-mh-web 8 minuten op 100 procent draaien. Na 5 minuten ging de alert af met een gemiddelde van 60,8 procent en kreeg ik een mail. Een paar minuten na het einde van de belasting kwam een tweede mail dat de alert was opgelost. Bewijs: P21.
-
-Daarna stuurde ik met een diagnostic setting de resource logs van de Blob-dienst naar de Log Analytics workspace law-mh. Via Run Command liet ik vm-mh-app test.txt drie keer lezen met zijn managed identity. Een KQL-query op StorageBlobLogs toonde drie leesacties met AuthenticationType OAuth, het IP-adres 10.20.2.10 en status 200. Bewijs: P22.
-
-**Wat opviel.** De diagnostic setting moest op de Blob-dienst staan en niet op het storage account zelf. Op het niveau van het account kun je alleen metrics doorsturen. Log Analytics toont tijden in UTC, dus 13:37 in de logs was 14:37 bij mij. Ik heb ook de nieuwe Observability Agent geprobeerd. Hij vond de drie leesacties en koppelde het object-ID via Azure Resource Graph aan de managed identity van vm-mh-app. Ik heb hem dezelfde vraag drie keer gesteld. Twee keer zag hij dat er vlak voor de leesacties een Run Command op vm-mh-app was gestart. Eén keer vond hij die niet en concludeerde hij dat er geen aanwijzing was voor een menselijke gebruiker. Het Activity Log liet zien dat ik de Run Command had gestart met mijn eigen account. Wat de agent vindt, controleer ik daarom zelf.
-
-**Grens van deze controle.** In de storage logs staat de VM als lezer en niet de persoon die Run Command startte. Wie Run Command mag gebruiken, kan dus via de managed identity data lezen zonder zelf een datarol te hebben. Het Activity Log laat zien wie Run Command startte. Het script zelf staat er niet in. Alleen door beide logs naast elkaar te leggen, zie je wie er achter een leesactie zat. Een Contributor kan ook de diagnostic setting verwijderen. Dan stoppen de logs, maar die wijziging staat wel in het Activity Log.
 
 ## Module 08: Monitoring en alerts
 
