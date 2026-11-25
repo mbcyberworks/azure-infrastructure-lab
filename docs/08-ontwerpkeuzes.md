@@ -176,3 +176,8 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** A12 was bewezen en de rest van het lab heeft deze back-up niet nodig. Met Delete Backup Data betaal ik niet meer voor de beschermde VM en zijn de 14 dagen soft delete gratis.
 **Afweging:** vm-mh-app heeft nu geen back-up meer. Bij een echte klant kan dat niet.
+
+### 36. Geen Key Vault in het basisontwerp
+
+**Waarom:** in dit ontwerp is er geen geheim om te bewaren. De backend leest met een managed identity, account key access staat uit, op de VM's staat alleen de publieke SSH-sleutel en beheer loopt via mijn eigen Entra-account. Een sleutel die niet bestaat, kan ook niet uitlekken.
+**Afweging:** zodra er toch een geheim nodig is, bijvoorbeeld een API-sleutel van een vervoerder of een TLS-certificaat, komt dat in Key Vault. De backend leest het dan met zijn managed identity, zodat er nog steeds geen sleutel op de VM staat.
