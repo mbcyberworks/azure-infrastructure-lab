@@ -29,9 +29,9 @@ De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang to
 
 | Onderdeel | Status |
 | --- | --- |
-| Route 1, Azure Portal | Module 01 tot en met 08 af |
-| Tests | A01 tot en met A11 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
-| Volgt | Back-up en herstel, troubleshooting, de CLI- en Bicep-route en de vergelijking van beide routes |
+| Route 1, Azure Portal | Module 01 tot en met 09 af |
+| Tests | A01 tot en met A12 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
+| Volgt | Troubleshooting, de CLI- en Bicep-route en de vergelijking van beide routes |
 
 ## Wat er staat
 

@@ -10,6 +10,7 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 - [Module 06: Azure Storage](#module-06-azure-storage)
 - [Module 07: Private Endpoint, Private DNS en managed identity](#module-07-private-endpoint-private-dns-en-managed-identity)
 - [Module 08: Monitoring en alerts](#module-08-monitoring-en-alerts)
+- [Module 09: Back-up en herstel](#module-09-back-up-en-herstel)
 
 ## Module 01: Foundation en governance
 
@@ -127,3 +128,23 @@ Daarna stuurde ik met een diagnostic setting de resource logs van de Blob-dienst
 **Wat opviel.** De diagnostic setting moest op de Blob-dienst staan en niet op het storage account zelf. Op het niveau van het account kun je alleen metrics doorsturen. Log Analytics toont tijden in UTC, dus 13:37 in de logs was 14:37 bij mij. Ik heb ook de nieuwe Observability Agent geprobeerd. Hij vond de drie leesacties en koppelde het object-ID via Azure Resource Graph aan de managed identity van vm-mh-app. Ik heb hem dezelfde vraag drie keer gesteld. Twee keer zag hij dat er vlak voor de leesacties een Run Command op vm-mh-app was gestart. Eén keer vond hij die niet en concludeerde hij dat er geen aanwijzing was voor een menselijke gebruiker. Het Activity Log liet zien dat ik de Run Command had gestart met mijn eigen account. Wat de agent vindt, controleer ik daarom zelf.
 
 **Grens van deze controle.** In de storage logs staat de VM als lezer en niet de persoon die Run Command startte. Wie Run Command mag gebruiken, kan dus via de managed identity data lezen zonder zelf een datarol te hebben. Het Activity Log laat zien wie Run Command startte. Het script zelf staat er niet in. Alleen door beide logs naast elkaar te leggen, zie je wie er achter een leesactie zat. Een Contributor kan ook de diagnostic setting verwijderen. Dan stoppen de logs, maar die wijziging staat wel in het Activity Log.
+
+## Module 09: Back-up en herstel
+
+**Wat ik bouwde.** De Recovery Services vault rsv-mh in Sweden Central, met LRS voor de back-upopslag. De policy pol-mh-dagelijks maakt elke dag om 19:00 een back-up en bewaart die 7 dagen. Het is een Enhanced policy, omdat mijn VM's Trusted launch gebruiken. vm-mh-app viel onder deze policy.
+
+**Test A12.** Met Run Command schreef ik op vm-mh-app het bestand /opt/mh/backup-marker.txt, met de tekst "origineel" en de tijd. Een minuut later startte ik een back-up. Toen het herstelpunt er was, overschreef ik het bestand met "gewijzigd na de backup". Bewijs: P23.
+
+Daarna herstelde ik de schijf met Restore disks. Als staging location gebruikte ik het tijdelijke storage account stmhrestore6fee42. Daar kwamen alleen de instellingen van de VM en een ARM-template in. De herstelde schijf zelf werd een losse managed disk in rg-mh-portal. Het herstel duurde iets meer dan een minuut, omdat het herstelpunt nog als snapshot bestond. Bewijs: P24.
+
+Ik koppelde de herstelde schijf als extra schijf aan vm-mh-web. Met Run Command koppelde ik de partitie alleen-lezen aan een map, met de opties ro en noload. Met noload schrijft Linux ook niets naar het journal van het bestandssysteem. Het script liet zien dat het op vm-mh-web draaide, dat de schijf van vm-mh-app kwam en dat het bestand "origineel 2026-11-25T12:57:46Z" bevatte. Op vm-mh-app zelf stond op dat moment "gewijzigd na de backup". Het herstelpunt bevat dus de schijf zoals die was op het moment van de back-up. Bewijs: P25.
+
+Daarna koppelde ik de schijf meteen weer los. Beide schijven hebben hetzelfde label, dus bij een herstart had vm-mh-web van de verkeerde schijf kunnen opstarten.
+
+**Wat opviel.** Ik wilde soft delete in de vault uitzetten, zodat ik hem na de test meteen kon opruimen. Dat kan niet meer. Microsoft heeft soft delete in nieuwe Recovery Services vaults vast aangezet. Ik kon alleen de bewaartermijn kiezen, tussen 14 en 180 dagen. Ik koos 14 dagen, want die zijn gratis. Verder toont de portal tijden door elkaar in UTC en in Nederlandse tijd, soms op hetzelfde scherm. Ook de naam van de herstelde schijf bevat de tijd in UTC.
+
+**Wat misging.** Bij het aanmaken van stmhrestore6fee42 gaf de portal de fout StorageAccountOperationInProgress. De portal stuurde de instellingen voor soft delete al terwijl het account nog werd aangemaakt. Daarna lukte het wel.
+
+**Opruimen.** Na de test verwijderde ik de herstelde schijf en stmhrestore6fee42. De back-up van vm-mh-app stopte ik met Delete Backup Data. Die data blijft 14 dagen in soft delete. rsv-mh kan daarom pas na 9 december weg.
+
+**Grens van deze controle.** Ik heb de inhoud van een herstelde schijf gecontroleerd en geen complete VM teruggezet. Of vm-mh-app na een volledig herstel opstart en de backend weer draait, heb ik niet getest. De test laat ook zien dat wie mag herstellen, bij de data kan. Met Restore disks kun je de schijf aan een andere VM koppelen en alle bestanden lezen.

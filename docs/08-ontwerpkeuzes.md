@@ -151,3 +151,28 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** Azure bewaart het Activity Log 90 dagen. Voor dit lab is dat genoeg.
 **Afweging:** in productie stuur ik het Activity Log wel naar een workspace. Dan bewaar ik het langer en kan ik beheeracties en leesacties in één query naast elkaar zetten.
+
+### 31. Een nieuwe vault rsv-mh in plaats van vault-mwja5roq
+
+**Waarom:** rsv-mh heeft een naam die past bij de rest van het lab en LRS als back-upopslag. vault-mwja5roq ontstond vanzelf in module 06.
+**Afweging:** er staan nu tijdelijk twee vaults die ik apart moet opruimen. Omdat soft delete in beide vast aan staat, maakte de keuze voor het opruimen geen verschil.
+
+### 32. LRS voor de back-upopslag
+
+**Waarom:** het lab bevat alleen dummydata en LRS is het goedkoopst. Deze instelling kan alleen veranderen zolang er nog niets in de vault beschermd wordt.
+**Afweging:** valt de regio uit, dan zijn de back-ups niet bereikbaar. Cross Region Restore werkt alleen met GRS. Voor echte klantdata zou ik GRS kiezen.
+
+### 33. Enhanced policy, dagelijks en 7 dagen bewaren
+
+**Waarom:** VM's met Trusted launch kunnen alleen met een Enhanced policy. 7 dagen is genoeg voor een hersteltest.
+**Afweging:** in productie hangt de bewaartermijn af van wat de klant nodig heeft. Dan komen er vaak wekelijkse en maandelijkse back-ups bij.
+
+### 34. Herstelde schijf alleen-lezen aan een andere VM koppelen
+
+**Waarom:** zo kon ik de oude inhoud lezen zonder vm-mh-app te veranderen. Met ro en noload wordt er niets naar de herstelde schijf geschreven.
+**Afweging:** dit test de inhoud van de schijf, niet of de VM na een herstel opstart. Een volledig herstel als nieuwe VM kost meer tijd en geld.
+
+### 35. Back-up direct na de test gestopt
+
+**Waarom:** A12 was bewezen en de rest van het lab heeft deze back-up niet nodig. Met Delete Backup Data betaal ik niet meer voor de beschermde VM en zijn de 14 dagen soft delete gratis.
+**Afweging:** vm-mh-app heeft nu geen back-up meer. Bij een echte klant kan dat niet.
