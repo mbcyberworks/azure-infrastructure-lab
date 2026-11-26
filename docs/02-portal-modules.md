@@ -11,6 +11,7 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 - [Module 07: Private Endpoint, Private DNS en managed identity](#module-07-private-endpoint-private-dns-en-managed-identity)
 - [Module 08: Monitoring en alerts](#module-08-monitoring-en-alerts)
 - [Module 09: Back-up en herstel](#module-09-back-up-en-herstel)
+- [Module 10: Troubleshooting](#module-10-troubleshooting)
 
 ## Module 01: Foundation en governance
 
@@ -148,3 +149,11 @@ Daarna koppelde ik de schijf meteen weer los. Beide schijven hebben hetzelfde la
 **Opruimen.** Na de test verwijderde ik de herstelde schijf en stmhrestore6fee42. De back-up van vm-mh-app stopte ik met Delete Backup Data. Die data blijft 14 dagen in soft delete. rsv-mh kan daarom pas na 9 december weg.
 
 **Grens van deze controle.** Ik heb de inhoud van een herstelde schijf gecontroleerd en geen complete VM teruggezet. Of vm-mh-app na een volledig herstel opstart en de backend weer draait, heb ik niet getest. De test laat ook zien dat wie mag herstellen, bij de data kan. Met Restore disks kun je de schijf aan een andere VM koppelen en alle bestanden lezen.
+
+## Module 10: Troubleshooting
+
+**Wat ik deed.** Ik veroorzaakte vijf storingen in het lab en loste ze op met een vaste volgorde: symptoom, hypothese, controle, bewijs, oorzaak, fix en hertest. Ik veranderde niets voordat ik een hypothese had getoetst. Het volledige logboek staat in [docs/05](05-troubleshooting-logboek.md). Daar staat ook de echte storing uit module 07.
+
+**Test A13.** Bij alle vijf storingen wees een controle de oorzaak aan. Na de fix slaagde de hertest. Bewijs: T01 tot en met T05.
+
+**Wat opviel.** T01 en T04 gaven precies hetzelfde symptoom, een 504 na ruim 5 seconden. Pas de eerste controle haalde ze uit elkaar. Bij T02 verwachtte ik een foutmelding, maar de backend bleef gewoon werken via het publieke adres van storage. Dat bleek gedocumenteerd gedrag van Microsoft. Zonder `getent` en het IP-adres waarmee curl verbond, had ik niet gezien dat het pad was veranderd.

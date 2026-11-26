@@ -14,6 +14,6 @@
 | A10 | Externe storage-toegang | Geslaagd | | P19 |
 | A11 | Monitoring | Geslaagd | | P20, P21, P22 |
 | A12 | Recovery | Geslaagd | | P23, P24, P25 |
-| A13 | Troubleshooting | | | |
+| A13 | Troubleshooting | Geslaagd | | T01, T02, T03, T04, T05 |
 | A14 | Bicep parity | | | |
 | A15 | Cleanup | | | |

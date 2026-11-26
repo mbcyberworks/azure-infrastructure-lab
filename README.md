@@ -29,9 +29,9 @@ De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang to
 
 | Onderdeel | Status |
 | --- | --- |
-| Route 1, Azure Portal | Module 01 tot en met 09 af |
-| Tests | A01 tot en met A12 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
-| Volgt | Troubleshooting, de CLI- en Bicep-route en de vergelijking van beide routes |
+| Route 1, Azure Portal | Module 01 tot en met 10 af |
+| Tests | A01 tot en met A13 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
+| Volgt | Een oefening met Key Vault, de CLI- en Bicep-route en de vergelijking van beide routes |
 
 ## Wat er staat
 
@@ -41,7 +41,7 @@ De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang to
 | Portal-route | [docs/02-portal-modules.md](docs/02-portal-modules.md) |
 | CLI- en Bicep-route | [docs/03-cli-bicep-route.md](docs/03-cli-bicep-route.md) (volgt) |
 | Testresultaten | [docs/04-testplan-resultaten.md](docs/04-testplan-resultaten.md) |
-| Storingen | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) (volgt) |
+| Storingen | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) |
 | Kosten en cleanup | [docs/06-kosten-cleanup.md](docs/06-kosten-cleanup.md) (volgt) |
 | Vergelijking van de routes | [docs/07-routevergelijking.md](docs/07-routevergelijking.md) (volgt) |
 | Ontwerpkeuzes | [docs/08-ontwerpkeuzes.md](docs/08-ontwerpkeuzes.md) |
