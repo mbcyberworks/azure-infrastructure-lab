@@ -2,7 +2,7 @@
 
 ## De klant
 
-Merelhof Logistiek is een fictief logistiek bedrijf met twintig medewerkers. Het bedrijf wil een eenvoudige webapplicatie met een backend die niet vanaf internet bereikbaar is. Medewerkers moeten documenten kunnen inzien, zoals vrachtbrieven en pakbonnen. Rechten lopen via groepen en de omgeving moet bewaakt worden en na een fout te herstellen zijn.
+Merelhof Logistiek is een fictief logistiek bedrijf met twintig medewerkers. Het bedrijf wil een eenvoudige webapplicatie met een backend die niet vanaf internet bereikbaar is. Medewerkers moeten documenten kunnen inzien, zoals vrachtbrieven en pakbonnen. Rechten lopen via groepen. De omgeving moet bewaakt worden en na een fout te herstellen zijn. Later vroeg de klant ook om de API-sleutel van een vervoerder veilig te bewaren. Die komt in Key Vault.
 
 Ik bouw geen Microsoft 365-omgeving en geen kantoornetwerk. Drie testgebruikers zijn genoeg om te laten zien dat het rechtenmodel werkt. Alle documenten in dit lab zijn dummydata.
 
@@ -14,9 +14,9 @@ Ik bouw geen Microsoft 365-omgeving en geen kantoornetwerk. Drie testgebruikers 
 | Viewers | Kijken mee, maar wijzigen niets | Reader op de resource group |
 | Storage Readers | Lezen alleen documenten | Storage Blob Data Reader op het storage account |
 
-De backend-VM leest documenten met zijn eigen managed identity. Daardoor staat er nergens een wachtwoord of sleutel in de code.
+De backend-VM leest documenten met zijn eigen managed identity. Daardoor staat er geen wachtwoord of sleutel op de VM.
 
-Shared Key-toegang staat uit, zodat een Contributor niet met de accountsleutel bij de documenten kan. Een Contributor kan die instelling wel weer aanzetten. Het is dus een controle op sleutelgebruik en geen garantie tegen een kwaadwillende beheerder.
+Account key access staat uit, zodat een Contributor niet met de accountsleutel bij de documenten kan. Een Contributor kan die instelling wel weer aanzetten. Het is dus een controle op sleutelgebruik en geen garantie tegen een kwaadwillende beheerder.
 
 ## Appverkeer
 
@@ -45,9 +45,9 @@ Deze onderdelen kunnen geld blijven kosten:
 - VM's, zolang ze draaien. Na elke sessie zet ik ze op deallocated.
 - Schijven, ook als de VM uit staat.
 - Het publieke IP-adres van de web-VM.
-- De private endpoints en de private DNS-zones.
+- De private endpoints en de private DNS zones.
 - De Log Analytics workspace, op basis van de hoeveelheid ingelezen data.
-- Backups in de Recovery Services vault.
+- Back-ups in de Recovery Services vault.
 
 Een budget-alert waarschuwt bij oplopende kosten, maar stopt niets. Aan het eind verwijder ik de resource group en de testgebruikers.
 

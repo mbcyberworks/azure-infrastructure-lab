@@ -2,7 +2,7 @@
 
 ## Diagram
 
-Alleen de frontend is bereikbaar. De backend en de documentopslag zijn alleen via het interne netwerk te bereiken.
+Van buitenaf is alleen de frontend bereikbaar, en alleen vanaf het IP-adres van de beheerder. De backend, het storage account en de Key Vault zijn alleen via het interne netwerk te bereiken.
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
   X -. "geblokkeerd" .-> KV
 ```
 
-Er zijn drie subnetten, omdat web en app elk andere netwerkregels nodig hebben en een private endpoint niet tussen de VM's hoort. De backend krijgt geen publiek IP-adres: alleen de frontend hoeft bereikbaar te zijn, dus de rest biedt geen ingang.
+Er zijn drie subnetten, omdat web en app elk andere netwerkregels nodig hebben en een private endpoint niet tussen de VM's hoort. De backend krijgt geen publiek IP-adres. Alleen de frontend hoeft bereikbaar te zijn. Wat geen publiek adres heeft, biedt ook geen ingang.
 
 ## IP-plan
 
@@ -56,7 +56,7 @@ Azure reserveert in elk subnet vijf adressen: .0 voor het netwerk, .1 voor de ga
 | vm-mh-app | Key Vault via pe-mh-kv | TCP 443 | Toegestaan | Private endpoint, Private DNS en Key Vault Secrets User |
 | Externe client | Key Vault | TCP 443 | Geweigerd | Public network access uit |
 
-Een subnet alleen zorgt niet voor scheiding. Elke NSG heeft de standaardregel AllowVNetInBound (65000), die al het verkeer binnen het VNet toelaat. Daarom staat op nsg-app eerst een allow voor snet-web op prioriteit 100 en daarna een expliciete deny voor de rest van het VNet op prioriteit 200. De laagste prioriteit wordt het eerst bekeken.
+Een subnet alleen zorgt niet voor scheiding. Elke NSG heeft de standaardregel AllowVNetInBound (65000), die al het verkeer binnen het VNet toelaat. Daarom staat op nsg-app eerst een allow voor snet-web op prioriteit 100 en daarna een expliciete deny voor de rest van het VNet op prioriteit 200. De regel met het laagste nummer wordt als eerste bekeken.
 
 De regel met 10.20.3.10 test ik met IP flow verify. Dat is een gesimuleerde beslissing over een pakket en geen echt pakket van een derde machine.
 
@@ -85,4 +85,4 @@ Elke resource krijgt de tags project=AzureInfrastructureLab, environment=lab en 
 
 Nieuwe subnetten zijn sinds 31 maart 2026 standaard privé. Een VM zonder publiek IP heeft dan geen uitgaande internettoegang, tenzij je die expliciet regelt. De backend moet wel packages kunnen installeren en de resultaten van Run Command kunnen terugsturen via TCP 443.
 
-Daarom staat default outbound access alleen op snet-app aan. Op snet-web en snet-private-endpoints staat hij uit. In productie zou ik een NAT Gateway of een centraal egress-pad gebruiken. Dat doe ik hier niet, omdat een NAT Gateway doorlopend kost. De backend krijgt in geen geval een publiek IP-adres.
+Daarom staat default outbound access alleen op snet-app aan. Op snet-web en snet-private-endpoints staat hij uit. In productie zou ik een NAT Gateway of een centrale uitgang via Azure Firewall gebruiken. Dat doe ik hier niet, omdat een NAT Gateway doorlopend kost. De backend krijgt in geen geval een publiek IP-adres.
