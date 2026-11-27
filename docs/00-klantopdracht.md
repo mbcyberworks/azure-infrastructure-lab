@@ -18,6 +18,8 @@ De backend-VM leest documenten met zijn eigen managed identity. Daardoor staat e
 
 Account key access staat uit, zodat een Contributor niet met de accountsleutel bij de documenten kan. Een Contributor kan die instelling wel weer aanzetten. Het is dus een controle op sleutelgebruik en geen garantie tegen een kwaadwillende beheerder.
 
+Met Contributor kunnen Operators ook Run Command gebruiken. Zo kunnen ze via de managed identity van vm-mh-app de documenten en de API-sleutel lezen, zonder zelf een datarol te hebben. Zie [ontwerpkeuze 6](06-ontwerpkeuzes.md#6-backend-zonder-publiek-ip-adres).
+
 ## Appverkeer
 
 Alleen het IP-adres van de beheerder mag de web-VM bereiken, via SSH voor beheer en via HTTP om de website te testen. De web-VM stuurt verzoeken door naar de backend op TCP-poort 8080. De backend heeft geen publiek IP-adres en is vanaf internet niet bereikbaar. Andere bronnen in het netwerk worden op poort 8080 expliciet geweigerd.

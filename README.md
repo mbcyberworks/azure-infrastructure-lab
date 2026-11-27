@@ -32,7 +32,7 @@ flowchart LR
 
 | Laag | Wat er staat |
 | --- | --- |
-| Netwerk | Een VNet met drie subnetten. NSG's laten alleen het verkeer door dat nodig is. |
+| Netwerk | Een VNet met drie subnetten. NSG's laten van buitenaf alleen mijn eigen IP-adres toe. Poort 8080 van de backend is alleen bereikbaar vanaf de frontend. |
 | Servers | Een webserver met Nginx en een backend zonder publiek IP-adres |
 | Opslag | Een storage account zonder sleutels, alleen bereikbaar via een private endpoint |
 | Geheimen | Een Key Vault voor de API-sleutel van een vervoerder, ook alleen via een private endpoint |
@@ -48,6 +48,15 @@ Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/03
 - **Wie las het document?** De logs van storage wezen de VM aan. Pas het Activity Log liet zien wie er via Run Command achter zat. [Module 08](docs/02-portal-modules.md#module-08-monitoring-en-alerts)
 - **Een back-up bewijst pas iets na een hersteltest.** Ik zette een herstelde schijf aan een andere VM en las het oude bestand terug. [Module 09](docs/02-portal-modules.md#module-09-back-up-en-herstel)
 
+## Grenzen van dit lab
+
+- Poort 8080 van de backend is alleen bereikbaar vanaf de frontend. Andere poorten binnen het VNet staan nog open via AllowVNetInBound.
+- Wie Run Command mag gebruiken, kan via de managed identity van vm-mh-app de documenten en de API-sleutel lezen. In de logs staat dan de VM en niet de persoon.
+- Een Contributor kan account key access en public network access weer aanzetten.
+- Ik heb een herstelde schijf gecontroleerd, maar geen complete VM teruggezet.
+- De backend gaat via default outbound access naar internet. In productie zou ik een NAT Gateway of Azure Firewall gebruiken.
+- De demo-website heeft geen HTTPS, geen inlog en geen WAF.
+
 ## Wat er staat
 
 | Onderdeel | Waar |
@@ -59,10 +68,11 @@ Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/03
 | Troubleshooting-logboek | [docs/04-troubleshooting-logboek.md](docs/04-troubleshooting-logboek.md) |
 | Kosten en opruimen | [docs/05-kosten-opruimen.md](docs/05-kosten-opruimen.md) |
 | Ontwerpkeuzes | [docs/06-ontwerpkeuzes.md](docs/06-ontwerpkeuzes.md) |
+| Scripts die ik op de VM's draaide | [scripts/](scripts/) |
 | Screenshots | [evidence/](evidence/) |
 
 ## Over dit lab
 
-Het lab bevat alleen dummydata. Er staat geen sleutel of wachtwoord in deze repository. Bij de langere scripts heb ik AI gebruikt. Wat ze doen en waarom, leg ik per module uit.
+Het lab bevat alleen dummydata. Er staat geen sleutel of wachtwoord in deze repository. De scripts in [scripts/](scripts/) heb ik met hulp van AI geschreven. Wat ze doen en waarom, leg ik per module uit.
 
 Geschreven door Maurice Boon. Meer op [mbcyberworks.nl](https://mbcyberworks.nl).

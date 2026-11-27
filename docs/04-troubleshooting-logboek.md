@@ -28,7 +28,7 @@ Ik pakte elke storing op dezelfde manier aan, van symptoom en hypothese tot fix 
 | Fix | Nieuwe VNet-link link-vnet-mh, auto registration uit. |
 | Hertest | `getent` gaf 10.20.3.4 en curl gaf HTTP 200 via 10.20.3.4. |
 
-**Wat ik leerde.** Ik verwachtte een 403, omdat public network access uit staat. Microsoft laat verkeer uit het VNet van de private endpoint echter altijd toe, ook via het publieke adres. De storing bleef daardoor onzichtbaar. De backend werkte gewoon door. In de storage-logs stond bij beide paden 10.20.2.10 als bron. Alleen `getent` en het IP-adres waarmee curl verbond lieten zien dat het pad was veranderd. In een netwerk zonder uitgaand internet was dit wel een storing geweest, met een time-out.
+**Wat ik leerde.** Ik verwachtte een 403, omdat public network access uit staat. Volgens [de documentatie van Microsoft](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints) is verkeer uit het VNet van een private endpoint altijd toegestaan, ook als public network access uit staat. Mijn test liet zien dat dit ook geldt voor verkeer naar het publieke adres. De storing bleef daardoor onzichtbaar. De backend werkte gewoon door. In de storage-logs stond bij beide paden 10.20.2.10 als bron. Alleen `getent` en het IP-adres waarmee curl verbond lieten zien dat het pad was veranderd. In een netwerk zonder uitgaand internet was dit wel een storing geweest, met een time-out.
 
 ## T03 RBAC
 

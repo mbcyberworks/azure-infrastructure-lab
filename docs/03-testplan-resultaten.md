@@ -1,6 +1,6 @@
 # Testplan en resultaten
 
-Alle veertien tests zijn geslaagd.
+Alle veertien tests zijn geslaagd. A01 en A04 controleren alleen de configuratie. A06 is een simulatie met IP flow verify. De andere tests laten zien dat iets echt werkt of echt geweigerd wordt.
 
 | ID | Test | Resultaat | Bewijs |
 | --- | --- | --- | --- |
