@@ -17,3 +17,4 @@
 | A13 | Troubleshooting | Geslaagd | | T01, T02, T03, T04, T05 |
 | A14 | Bicep parity | | | |
 | A15 | Cleanup | | | |
+| A16 | Key Vault | Geslaagd | | P29, P30, P31, P32 |

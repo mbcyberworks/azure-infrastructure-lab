@@ -12,6 +12,7 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 - [Module 08: Monitoring en alerts](#module-08-monitoring-en-alerts)
 - [Module 09: Back-up en herstel](#module-09-back-up-en-herstel)
 - [Module 10: Troubleshooting](#module-10-troubleshooting)
+- [Extra: Key Vault](#extra-key-vault)
 
 ## Module 01: Foundation en governance
 
@@ -157,3 +158,19 @@ Daarna koppelde ik de schijf meteen weer los. Beide schijven hebben hetzelfde la
 **Test A13.** Bij alle vijf storingen wees een controle de oorzaak aan. Na de fix slaagde de hertest. Bewijs: T01 tot en met T05.
 
 **Wat opviel.** T01 en T04 gaven precies hetzelfde symptoom, een 504 na ruim 5 seconden. Pas de eerste controle haalde ze uit elkaar. Bij T02 verwachtte ik een foutmelding, maar de backend bleef gewoon werken via het publieke adres van storage. Dat bleek gedocumenteerd gedrag van Microsoft. Zonder `getent` en het IP-adres waarmee curl verbond, had ik niet gezien dat het pad was veranderd.
+
+## Extra: Key Vault
+
+**Waarom.** De backend van Merelhof haalt track-and-trace op bij een vervoerder met een API-sleutel. Die sleutel kan ik niet vervangen door een managed identity, want de vervoerder kent Entra ID niet. In het basisontwerp is er geen geheim, zie ontwerpkeuze 36. Deze oefening laat zien hoe ik een geheim beheer als het er toch is. Ik gebruikte een dummysleutel en volgde de [best practices van Microsoft voor Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/best-practices) en voor [Azure RBAC bij Key Vault](https://learn.microsoft.com/azure/key-vault/general/rbac-guide).
+
+**Wat ik bouwde.** De Key Vault kv-mh-6fee42 in Sweden Central, Standard, met Azure RBAC als permission model. Soft delete bewaart verwijderde objecten 90 dagen en purge protection staat aan. De diagnostic setting diag-kv-law stuurt de auditlogs naar law-mh. Het geheim vervoerder-api-key heeft content type text/plain, een vervaldatum na 90 dagen en de tags toepassing en rotatie. vm-mh-app kreeg de rol Key Vault Secrets User op de vault. De private endpoint pe-mh-kv kreeg 10.20.3.5, met de private DNS zone privatelink.vaultcore.azure.net. Daarna zette ik public network access uit. Bewijs: P29.
+
+**Test A16.** Met Run Command vroeg vm-mh-app via IMDS een token aan voor Key Vault en las daarmee het geheim. De naam kv-mh-6fee42.vault.azure.net wees naar 10.20.3.5. In de uitvoer verving ik de waarde door VERBORGEN, zodat het geheim niet in de uitvoer van Run Command terechtkwam. Wel zichtbaar waren het content type, de tags, de vervaldatum en recoveryLevel Recoverable. Dat laatste bevestigt dat purge protection aan staat. Bewijs: P30.
+
+Daarna verwijderde ik mijn eigen rol Key Vault Secrets Officer. De portal gaf meteen "The operation is not allowed by RBAC". Nadat ik public network access had uitgezet, veranderde de melding in "Public network access is disabled and request is not from a trusted service nor via an approved private link". vm-mh-app kon het geheim daarna nog steeds lezen. Bewijs: P31.
+
+In law-mh stonden de leesacties van de managed identity van vm-mh-app, vanaf 10.20.2.10 en met status 200. Mijn geweigerde pogingen stonden er ook in, met status 403 en de reden: netwerk of RBAC. Bewijs: P32.
+
+**Wat opviel.** De wizard toont bij Selected networks alleen virtual networks. Een IP-adres kon ik pas na het aanmaken toevoegen. Bij de diagnostic setting liet de portal niet kiezen voor een eigen tabel, dus de logs kwamen in de algemene tabel AzureDiagnostics. Die logs begonnen pas ongeveer twintig minuten na het aanmaken van de diagnostic setting. Het aanmaken van het geheim en de eerste leesactie staan er daardoor niet in. Bij de geweigerde pogingen stond ResultType op Success. Of een verzoek mocht, zie je aan ResultSignature en de statuscode. Content type is in de portal optioneel, maar Azure Policy heeft er een ingebouwde regel voor. Daarom vulde ik het achteraf in. In de auditlog stonden ook twee geweigerde pogingen zonder gebruiker. De user agent liet zien dat ze uit mijn eigen Firefox kwamen: de portal vroeg de lijst met geheimen op met een eigen app-ID, die niet in mijn tenant staat. Zonder de kolommen voor app-ID en user agent had ik die regels niet kunnen verklaren.
+
+**Grens van deze controle.** Wie de rol Key Vault Secrets User op deze vault heeft, kan elk geheim erin lezen en niet alleen deze sleutel. Daarom hoort elke applicatie een eigen vault te hebben. Wie Run Command mag gebruiken op vm-mh-app, kan via de managed identity ook dit geheim lezen, net als de documenten in storage. In de auditlog staat dan de identiteit van de VM en niet de persoon.

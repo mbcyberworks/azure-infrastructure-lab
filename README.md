@@ -29,9 +29,9 @@ De klant wil een eenvoudige webapplicatie, een niet-publieke backend, toegang to
 
 | Onderdeel | Status |
 | --- | --- |
-| Route 1, Azure Portal | Module 01 tot en met 10 af |
-| Tests | A01 tot en met A13 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
-| Volgt | Een oefening met Key Vault, de CLI- en Bicep-route en de vergelijking van beide routes |
+| Route 1, Azure Portal | Module 01 tot en met 10 af, plus een oefening met Key Vault |
+| Tests | A01 tot en met A13 en A16 geslaagd, zie het [testplan](docs/04-testplan-resultaten.md) |
+| Volgt | De CLI- en Bicep-route en de vergelijking van beide routes |
 
 ## Wat er staat
 

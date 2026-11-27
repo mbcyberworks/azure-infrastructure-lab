@@ -181,3 +181,43 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom:** in dit ontwerp is er geen geheim om te bewaren. De backend leest met een managed identity, account key access staat uit, op de VM's staat alleen de publieke SSH-sleutel en beheer loopt via mijn eigen Entra-account. Een sleutel die niet bestaat, kan ook niet uitlekken.
 **Afweging:** zodra er toch een geheim nodig is, bijvoorbeeld een API-sleutel van een vervoerder of een TLS-certificaat, komt dat in Key Vault. De backend leest het dan met zijn managed identity, zodat er nog steeds geen sleutel op de VM staat.
+
+### 37. Key Vault voor de API-sleutel van de vervoerder
+
+**Waarom:** de vervoerder kent Entra ID niet, dus deze sleutel kan ik niet vervangen door een managed identity. Microsoft raadt aan om applicaties met een managed identity bij Key Vault te laten. Zo staat er nog steeds geen sleutel op de VM. Bron: [Best practices for using Azure Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/best-practices).
+**Afweging:** Key Vault beschermt de sleutel aan mijn kant. Lekt hij bij de vervoerder, dan moet ik hem nog steeds vervangen.
+
+### 38. Een eigen vault voor de backend, met Azure RBAC op de vault
+
+**Waarom:** Microsoft raadt een vault per applicatie per omgeving aan, met rollen op het niveau van de vault. Rollen op losse geheimen zijn bedoeld voor uitzonderingen. Ik koos Azure RBAC in plaats van access policies, omdat access policies bekende zwakke plekken hebben en niet met PIM werken. Bron: [Azure RBAC voor Key Vault](https://learn.microsoft.com/azure/key-vault/general/rbac-guide).
+**Afweging:** iedereen met Key Vault Secrets User op deze vault kan alle geheimen erin lezen. Dat is alleen acceptabel zolang de vault uitsluitend geheimen van de backend bevat.
+
+### 39. Private endpoint en public network access uit
+
+**Waarom:** Microsoft adviseert public network access uit te zetten en alleen private endpoints te gebruiken. Een service endpoint was goedkoper geweest, maar dan houdt de vault een publiek adres dat open moet staan voor het subnet.
+**Afweging:** een private endpoint kost geld per uur. Vanaf mijn laptop kan ik de geheimen niet meer beheren. In productie gebeurt dat via een pipeline of een beheer-VM in het netwerk.
+
+### 40. Soft delete van 90 dagen en purge protection aan
+
+**Waarom:** Microsoft adviseert purge protection. Een verwijderd geheim kan dan tijdens de bewaartermijn door niemand definitief worden gewist, ook niet door een kwaadwillende beheerder.
+**Afweging:** purge protection en de bewaartermijn zijn niet terug te draaien. Na het verwijderen blijft de vault 90 dagen in soft delete en blijft de naam bezet. Dat kost niets.
+
+### 41. Audit logging naar law-mh
+
+**Waarom:** Microsoft adviseert audit logging. Zo zie ik wie een geheim las, vanaf welk IP-adres en of het mocht.
+**Afweging:** de logs kwamen in de algemene tabel AzureDiagnostics. Een alert op geweigerde pogingen heb ik niet ingesteld. In productie zou ik dat wel doen.
+
+### 42. Tijdelijke beheerrol in plaats van PIM
+
+**Waarom:** Microsoft adviseert beheerrollen just-in-time via PIM. Daarvoor is Entra ID P2 nodig. Ik gaf mezelf Key Vault Secrets Officer alleen voor het aanmaken van het geheim en verwijderde de rol daarna. Officer en geen Administrator, omdat ik geen rechten hoefde uit te delen.
+**Afweging:** als Owner kan ik mezelf de rol altijd opnieuw geven. Dat is wel zichtbaar in het Activity Log.
+
+### 43. Vervaldatum, content type en tags op het geheim
+
+**Waarom:** Azure Policy heeft ingebouwde regels die een vervaldatum en een content type op geheimen eisen. Een sleutel van een externe partij roteert niet vanzelf. De vervaldatum dwingt af dat iemand hem op tijd vernieuwt. De tags laten zien waarvoor de sleutel is en hoe hij geroteerd wordt, zonder de waarde te openen.
+**Afweging:** er komt nog geen melding als de vervaldatum nadert. In productie zou ik daarvoor de gebeurtenissen van Key Vault via Event Grid gebruiken.
+
+### 44. Geen Microsoft Defender for Key Vault
+
+**Waarom:** Microsoft raadt Defender for Key Vault aan om verdachte activiteit te signaleren. In dit lab kost het geld, terwijl er geen echte aanvallen zijn om op te vangen.
+**Afweging:** in productie zou ik het aanzetten.
