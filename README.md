@@ -40,11 +40,11 @@ flowchart LR
 | Monitoring | Log Analytics, een alert op CPU-gebruik en logs van wie welke data las |
 | Herstel | Azure Backup voor de backend-VM. In een hersteltest zette ik een schijf terug en las ik het oude bestand weer uit. |
 
-Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/04-testplan-resultaten.md).
+Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/03-testplan-resultaten.md).
 
 ## Drie dingen die ik leerde
 
-- **Een storing die geen storing leek.** Ik haalde de DNS-koppeling van de private endpoint weg en verwachtte een foutmelding. De backend bleef gewoon werken, alleen via het publieke adres van storage. [Logboek T02](docs/05-troubleshooting-logboek.md#t02-dns)
+- **Een storing die geen storing leek.** Ik haalde de DNS-koppeling van de private endpoint weg en verwachtte een foutmelding. De backend bleef gewoon werken, alleen via het publieke adres van storage. [Logboek T02](docs/04-troubleshooting-logboek.md#t02-dns)
 - **Wie las het document?** De logs van storage wezen de VM aan. Pas het Activity Log liet zien wie er via Run Command achter zat. [Module 08](docs/02-portal-modules.md#module-08-monitoring-en-alerts)
 - **Een back-up bewijst pas iets na een hersteltest.** Ik zette een herstelde schijf aan een andere VM en las het oude bestand terug. [Module 09](docs/02-portal-modules.md#module-09-back-up-en-herstel)
 
@@ -55,10 +55,10 @@ Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/04
 | Klantopdracht | [docs/00-klantopdracht.md](docs/00-klantopdracht.md) |
 | Architectuur, IP-plan en verkeersmatrix | [docs/01-architectuur-ipplan.md](docs/01-architectuur-ipplan.md) |
 | Wat ik per module deed | [docs/02-portal-modules.md](docs/02-portal-modules.md) |
-| Testplan en resultaten | [docs/04-testplan-resultaten.md](docs/04-testplan-resultaten.md) |
-| Troubleshooting-logboek | [docs/05-troubleshooting-logboek.md](docs/05-troubleshooting-logboek.md) |
-| Kosten en opruimen | [docs/06-kosten-cleanup.md](docs/06-kosten-cleanup.md) |
-| Ontwerpkeuzes | [docs/08-ontwerpkeuzes.md](docs/08-ontwerpkeuzes.md) |
+| Testplan en resultaten | [docs/03-testplan-resultaten.md](docs/03-testplan-resultaten.md) |
+| Troubleshooting-logboek | [docs/04-troubleshooting-logboek.md](docs/04-troubleshooting-logboek.md) |
+| Kosten en opruimen | [docs/05-kosten-opruimen.md](docs/05-kosten-opruimen.md) |
+| Ontwerpkeuzes | [docs/06-ontwerpkeuzes.md](docs/06-ontwerpkeuzes.md) |
 | Screenshots | [evidence/](evidence/) |
 
 ## Over dit lab

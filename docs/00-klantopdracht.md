@@ -28,7 +28,7 @@ De volledige verkeersmatrix staat in [01-architectuur-ipplan.md](01-architectuur
 
 ## Acceptatietests
 
-Alle veertien tests staan in [04-testplan-resultaten.md](04-testplan-resultaten.md). Deze vijf laten het best zien of het ontwerp werkt:
+Alle veertien tests staan in [03-testplan-resultaten.md](03-testplan-resultaten.md). Deze vijf laten het best zien of het ontwerp werkt:
 
 | Test | Wat het bewijst |
 | --- | --- |
