@@ -28,7 +28,7 @@ De volledige verkeersmatrix staat in [01-architectuur-ipplan.md](01-architectuur
 
 ## Acceptatietests
 
-Alle vijftien tests staan in [04-testplan-resultaten.md](04-testplan-resultaten.md). Deze vijf laten het best zien of het ontwerp werkt:
+Alle veertien tests staan in [04-testplan-resultaten.md](04-testplan-resultaten.md). Deze vijf laten het best zien of het ontwerp werkt:
 
 | Test | Wat het bewijst |
 | --- | --- |
@@ -45,12 +45,12 @@ Deze onderdelen kunnen geld blijven kosten:
 - VM's, zolang ze draaien. Na elke sessie zet ik ze op deallocated.
 - Schijven, ook als de VM uit staat.
 - Het publieke IP-adres van de web-VM.
-- De private endpoint.
+- De private endpoints en de private DNS-zones.
 - De Log Analytics workspace, op basis van de hoeveelheid ingelezen data.
 - Backups in de Recovery Services vault.
 
-Een budget-alert waarschuwt bij oplopende kosten, maar stopt niets. Aan het eind verwijder ik beide resource groups en de testgebruikers.
+Een budget-alert waarschuwt bij oplopende kosten, maar stopt niets. Aan het eind verwijder ik de resource group en de testgebruikers.
 
-Ik gebruik Sweden Central voor beide routes. De regio ligt in de EU en West Europe was op mijn subscription niet beschikbaar.
+Ik gebruik Sweden Central. De regio ligt in de EU en West Europe was op mijn subscription niet beschikbaar.
 
 Voor de VM's werd het `Standard_D2ads_v6`, met 2 vCPU's en 8 GB geheugen. De goedkopere B-serie is in deze regio niet beschikbaar voor mijn subscription. Eerst gebruikte ik de `Standard_D2as_v4`, maar daarvoor vond Azure na een tijd geen capaciteit meer. Ontwerpkeuze 9 legt uit hoe dat ging.

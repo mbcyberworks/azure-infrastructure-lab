@@ -1,4 +1,4 @@
-# Portal-route
+# Modules
 
 Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 
@@ -18,7 +18,7 @@ Per module: wat ik heb gebouwd, waarom, de test en het resultaat.
 
 **Wat ik bouwde.** De resource group rg-mh-portal in Sweden Central, met de tags project=AzureInfrastructureLab, environment=lab en owner=student. Daarnaast een maandbudget van 30 euro op de subscription, met e-mailmeldingen bij 50, 80 en 100 procent van de werkelijke kosten.
 
-**Waarom.** De resource group houdt alle resources van de portal-route bij elkaar, zodat ik ze aan het eind in één keer kan opruimen. Resources nemen tags niet over van hun resource group, dus ik zet ze bij elke resource zelf. Het budget staat op de subscription, zodat het ook de Bicep-route dekt. Een budget waarschuwt alleen en stopt geen uitgaven.
+**Waarom.** De resource group houdt alle resources van de portal-route bij elkaar, zodat ik ze aan het eind in één keer kan opruimen. Resources nemen tags niet over van hun resource group, dus ik zet ze bij elke resource zelf. Het budget staat op de subscription, zodat het alles in die subscription dekt. Een budget waarschuwt alleen en stopt geen uitgaven.
 
 **Lock.** Ik heb tijdelijk een Delete-lock op de resource group gezet. Verwijderen werd daarna geweigerd, ook voor mij als Owner. Daarna heb ik de lock weer verwijderd.
 
@@ -165,7 +165,7 @@ Daarna koppelde ik de schijf meteen weer los. Beide schijven hebben hetzelfde la
 
 **Wat ik bouwde.** De Key Vault kv-mh-6fee42 in Sweden Central, Standard, met Azure RBAC als permission model. Soft delete bewaart verwijderde objecten 90 dagen en purge protection staat aan. De diagnostic setting diag-kv-law stuurt de auditlogs naar law-mh. Het geheim vervoerder-api-key heeft content type text/plain, een vervaldatum na 90 dagen en de tags toepassing en rotatie. vm-mh-app kreeg de rol Key Vault Secrets User op de vault. De private endpoint pe-mh-kv kreeg 10.20.3.5, met de private DNS zone privatelink.vaultcore.azure.net. Daarna zette ik public network access uit. Bewijs: P29.
 
-**Test A16.** Met Run Command vroeg vm-mh-app via IMDS een token aan voor Key Vault en las daarmee het geheim. De naam kv-mh-6fee42.vault.azure.net wees naar 10.20.3.5. In de uitvoer verving ik de waarde door VERBORGEN, zodat het geheim niet in de uitvoer van Run Command terechtkwam. Wel zichtbaar waren het content type, de tags, de vervaldatum en recoveryLevel Recoverable. Dat laatste bevestigt dat purge protection aan staat. Bewijs: P30.
+**Test A14.** Met Run Command vroeg vm-mh-app via IMDS een token aan voor Key Vault en las daarmee het geheim. De naam kv-mh-6fee42.vault.azure.net wees naar 10.20.3.5. In de uitvoer verving ik de waarde door VERBORGEN, zodat het geheim niet in de uitvoer van Run Command terechtkwam. Wel zichtbaar waren het content type, de tags, de vervaldatum en recoveryLevel Recoverable. Dat laatste bevestigt dat purge protection aan staat. Bewijs: P30.
 
 Daarna verwijderde ik mijn eigen rol Key Vault Secrets Officer. De portal gaf meteen "The operation is not allowed by RBAC". Nadat ik public network access had uitgezet, veranderde de melding in "Public network access is disabled and request is not from a trusted service nor via an approved private link". vm-mh-app kon het geheim daarna nog steeds lezen. Bewijs: P31.
 

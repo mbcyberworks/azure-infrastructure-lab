@@ -15,13 +15,17 @@ flowchart LR
       APP["vm-mh-app<br>10.20.2.10"]
     end
     subgraph SP["snet-private-endpoints 10.20.3.0/24"]
-      PE["pe-mh-blob"]
+      PE["pe-mh-blob<br>10.20.3.4"]
+      PEK["pe-mh-kv<br>10.20.3.5"]
     end
   end
   WEB -->|"TCP 8080"| APP
   APP -->|"HTTPS 443, managed identity"| PE
+  APP -->|"HTTPS 443, managed identity"| PEK
   PE --> ST[("Blob Storage<br>public access uit")]
+  PEK --> KV[("Key Vault<br>public access uit")]
   X["Externe client"] -. "geblokkeerd" .-> ST
+  X -. "geblokkeerd" .-> KV
 ```
 
 Er zijn drie subnetten, omdat web en app elk andere netwerkregels nodig hebben en een private endpoint niet tussen de VM's hoort. De backend krijgt geen publiek IP-adres: alleen de frontend hoeft bereikbaar te zijn, dus de rest biedt geen ingang.
@@ -33,7 +37,7 @@ Er zijn drie subnetten, omdat web en app elk andere netwerkregels nodig hebben e
 | vnet-mh | 10.20.0.0/16 | Overkoepelend netwerk | | Privé |
 | snet-web | 10.20.1.0/24 | vm-mh-web | 10.20.1.10 | Publiek IP, alleen bereikbaar vanaf het beheerders-IP |
 | snet-app | 10.20.2.0/24 | vm-mh-app | 10.20.2.10 | Geen publiek IP |
-| snet-private-endpoints | 10.20.3.0/24 | pe-mh-blob | Toegewezen door Azure | Alleen via het interne netwerk |
+| snet-private-endpoints | 10.20.3.0/24 | pe-mh-blob, pe-mh-kv | 10.20.3.4 en 10.20.3.5, toegewezen door Azure | Alleen via het interne netwerk |
 
 Azure reserveert in elk subnet vijf adressen: .0 voor het netwerk, .1 voor de gateway, .2 en .3 voor Azure DNS en .255 als broadcast. Het eerste bruikbare adres is dus .4. Ik gebruik .10, zodat de vaste adressen makkelijk te onthouden zijn.
 
@@ -49,6 +53,8 @@ Azure reserveert in elk subnet vijf adressen: .0 voor het netwerk, .1 voor de ga
 | Internet | vm-mh-app | Alle | Niet bereikbaar | Geen publiek IP |
 | vm-mh-app | Blob via pe-mh-blob | TCP 443 | Toegestaan | Private endpoint, Private DNS en Storage Blob Data Reader |
 | Externe client | Blob Storage | TCP 443 | Geweigerd | Public network access uit |
+| vm-mh-app | Key Vault via pe-mh-kv | TCP 443 | Toegestaan | Private endpoint, Private DNS en Key Vault Secrets User |
+| Externe client | Key Vault | TCP 443 | Geweigerd | Public network access uit |
 
 Een subnet alleen zorgt niet voor scheiding. Elke NSG heeft de standaardregel AllowVNetInBound (65000), die al het verkeer binnen het VNet toelaat. Daarom staat op nsg-app eerst een allow voor snet-web op prioriteit 100 en daarna een expliciete deny voor de rest van het VNet op prioriteit 200. De laagste prioriteit wordt het eerst bekeken.
 
@@ -60,13 +66,14 @@ Namen volgen het patroon type, klant en functie: rg-mh-portal, vnet-mh, vm-mh-we
 
 | Resource | Naam |
 | --- | --- |
-| Resource groups | rg-mh-portal, rg-mh-bicep |
+| Resource group | rg-mh-portal |
 | Netwerk | vnet-mh, snet-web, snet-app, snet-private-endpoints |
 | NSG's | nsg-web, nsg-app |
 | VM's | vm-mh-web, vm-mh-app |
 | Publiek IP | pip-mh-web |
-| Storage accounts | stmhportal of stmhbicep, tijdelijk stmhfiles en stmhrestore, steeds met suffix |
-| Private endpoint | pe-mh-blob |
+| Storage accounts | stmhportal, tijdelijk stmhfiles en stmhrestore, steeds met suffix |
+| Private endpoints | pe-mh-blob, pe-mh-kv |
+| Key Vault | kv-mh met suffix |
 | Monitoring | law-mh, ag-mh-beheer, alert-web-cpu |
 | Backup | rsv-mh, pol-mh-dagelijks |
 | Entra-groepen | MH-LAB-Operators, MH-LAB-Viewers, MH-LAB-Storage-Readers |

@@ -2,7 +2,11 @@
 
 ## Budget
 
+Op de subscription staat een budget van 30 euro per maand, met een e-mail bij 50, 80 en 100 procent van de werkelijke kosten. Een budget waarschuwt alleen. Het stopt geen uitgaven.
+
 ## Werkelijke kosten
+
+Tot en met 20 november kostte het lab 2,86 euro zonder btw. De grootste post was Virtual Network: de private endpoint en het publieke IP-adres. Daarna kwamen Storage, vooral de disks van de VM's, en de VM's zelf. Een deel van de kosten loopt door als de VM's uit staan: disks, het publieke IP-adres, private endpoints en private DNS-zones.
 
 ## Cleanup
 

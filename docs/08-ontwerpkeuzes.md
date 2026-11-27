@@ -2,19 +2,19 @@
 
 Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik werk dit document bij na elke module.
 
-### 1. Sweden Central als regio voor beide routes
+### 1. Sweden Central als regio
 
 **Waarom:** de regio ligt in de EU en West Europe was op mijn subscription niet beschikbaar.
 **Afweging:** voor dit lab geen. Ik leg de regio één keer vast en wissel niet ongemerkt.
 
-### 2. Beide routes in één subscription, elk in een eigen resource group
+### 2. Het hele lab in één resource group
 
-**Waarom:** resource providers en quota waren al geregeld, één budget dekt alles en opruimen kan per resource group.
+**Waarom:** alles van het lab staat bij elkaar, zodat ik het in één keer kan opruimen. Resource providers en quota waren in deze subscription al geregeld.
 **Afweging:** geen harde scheiding van facturatie of policy. In een lab zonder productie is daar geen reden voor.
 
 ### 3. Budget op de subscription en niet op het billing account
 
-**Waarom:** het budget dekt zo beide routes en op subscription-niveau kan ik later een action group koppelen.
+**Waarom:** het budget dekt zo alles in de subscription en op subscription-niveau kan ik later een action group koppelen.
 **Afweging:** een budget waarschuwt alleen en stopt geen uitgaven. Daarom zet ik VM's na elke sessie op deallocated.
 
 ### 4. Rechten via groepen en niet via personen
