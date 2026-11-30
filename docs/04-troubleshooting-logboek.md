@@ -14,7 +14,7 @@ Ik pakte elke storing op dezelfde manier aan, van symptoom en hypothese tot fix 
 | Fix | Bron terug naar 10.20.1.0/24. |
 | Hertest | `/api/` gaf 200 na 0,42 seconden. |
 
-**Wat ik leerde.** Een NSG stuurt geen weigering terug. Hij laat het pakket vallen en Nginx geeft na zijn eigen time-out van 5 seconden een 504. Een directe 502 had betekend dat het pakket wel aankwam, maar dat er niets luisterde.
+**Wat ik leerde.** Een NSG stuurt geen weigering terug. Hij laat het pakket vallen en Nginx geeft na zijn eigen time-out van 5 seconden een 504. Een 504 zegt dus alleen dat er geen antwoord kwam, niet waarom. Een directe 502 had erop gewezen dat het pakket wel aankwam, bijvoorbeeld bij een backend die niet luisterde.
 
 ## T02 DNS
 
@@ -28,7 +28,7 @@ Ik pakte elke storing op dezelfde manier aan, van symptoom en hypothese tot fix 
 | Fix | Nieuwe VNet-link link-vnet-mh, auto registration uit. |
 | Hertest | `getent` gaf 10.20.3.4 en curl gaf HTTP 200 via 10.20.3.4. |
 
-**Wat ik leerde.** Ik verwachtte een 403, omdat public network access uit staat. Volgens [de documentatie van Microsoft](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints) is verkeer uit het VNet van een private endpoint altijd toegestaan, ook als public network access uit staat. Mijn test liet zien dat dit ook geldt voor verkeer naar het publieke adres. De storing bleef daardoor onzichtbaar. De backend werkte gewoon door. In de storage-logs stond bij beide paden 10.20.2.10 als bron. Alleen `getent` en het IP-adres waarmee curl verbond lieten zien dat het pad was veranderd. In een netwerk zonder uitgaand internet was dit wel een storing geweest, met een time-out.
+**Wat ik leerde.** Ik verwachtte een 403, omdat public network access uit staat. Volgens [de documentatie van Microsoft](https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints) is verkeer uit het VNet van een private endpoint altijd toegestaan, ook als public network access uit staat. Mijn test liet zien dat dit ook geldt voor verkeer naar het publieke adres. Hoe Azure dat verzoek als verkeer uit het VNet herkent, heb ik niet kunnen vaststellen. De storing bleef daardoor onzichtbaar. De backend werkte gewoon door. In de storage-logs stond bij beide paden 10.20.2.10 als bron. Alleen `getent` en het IP-adres waarmee curl verbond lieten zien dat het pad was veranderd. In een netwerk zonder uitgaand internet was dit wel een storing geweest, met een time-out.
 
 ## T03 RBAC
 

@@ -32,9 +32,9 @@ flowchart LR
 
 | Laag | Wat er staat |
 | --- | --- |
-| Netwerk | Een VNet met drie subnetten. NSG's laten van buitenaf alleen mijn eigen IP-adres toe. Poort 8080 van de backend is alleen bereikbaar vanaf de frontend. |
+| Netwerk | Een VNet met drie subnetten. NSG's laten van buitenaf alleen mijn eigen IP-adres toe. Poort 8080 van de backend is alleen bereikbaar vanuit het web-subnet. |
 | Servers | Een webserver met Nginx en een backend zonder publiek IP-adres |
-| Opslag | Een storage account zonder sleutels, alleen bereikbaar via een private endpoint |
+| Opslag | Een storage account waarop toegang met de account key uit staat, alleen bereikbaar via een private endpoint |
 | Geheimen | Een Key Vault voor de API-sleutel van een vervoerder, ook alleen via een private endpoint |
 | Toegang | Rechten via groepen. De backend leest met een managed identity, zonder wachtwoord. |
 | Monitoring | Log Analytics, een alert op CPU-gebruik en logs van wie welke data las |
@@ -50,7 +50,7 @@ Alle veertien tests zijn geslaagd. Het overzicht staat in het [testplan](docs/03
 
 ## Grenzen van dit lab
 
-- Poort 8080 van de backend is alleen bereikbaar vanaf de frontend. Andere poorten binnen het VNet staan nog open via AllowVNetInBound.
+- Poort 8080 van de backend is alleen bereikbaar vanuit het web-subnet. Andere poorten binnen het VNet staan nog open via AllowVNetInBound.
 - Wie Run Command mag gebruiken, kan via de managed identity van vm-mh-app de documenten en de API-sleutel lezen. In de logs staat dan de VM en niet de persoon.
 - Een Contributor kan account key access en public network access weer aanzetten.
 - Ik heb een herstelde schijf gecontroleerd, maar geen complete VM teruggezet.

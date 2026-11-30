@@ -28,7 +28,7 @@ flowchart LR
   X -. "geblokkeerd" .-> KV
 ```
 
-Er zijn drie subnetten, omdat web en app elk andere netwerkregels nodig hebben en een private endpoint niet tussen de VM's hoort. De backend krijgt geen publiek IP-adres. Alleen de frontend hoeft bereikbaar te zijn. Wat geen publiek adres heeft, biedt ook geen ingang.
+Er zijn drie subnetten. Web en app hebben elk andere netwerkregels nodig. De private endpoints staan in een eigen subnet, los van de VM's. Azure eist dat niet, maar zo blijven de adressen en regels overzichtelijk. De backend krijgt geen publiek IP-adres en is dus niet rechtstreeks vanaf internet bereikbaar. Verkeer naar de backend loopt via de frontend.
 
 ## IP-plan
 

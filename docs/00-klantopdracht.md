@@ -4,7 +4,7 @@
 
 Merelhof Logistiek is een fictief logistiek bedrijf met twintig medewerkers. Het bedrijf wil een eenvoudige webapplicatie met een backend die niet vanaf internet bereikbaar is. Medewerkers moeten documenten kunnen inzien, zoals vrachtbrieven en pakbonnen. Rechten lopen via groepen. De omgeving moet bewaakt worden en na een fout te herstellen zijn. Later vroeg de klant ook om de API-sleutel van een vervoerder veilig te bewaren. Die komt in Key Vault.
 
-Ik bouw geen Microsoft 365-omgeving en geen kantoornetwerk. Drie testgebruikers zijn genoeg om te laten zien dat het rechtenmodel werkt. Alle documenten in dit lab zijn dummydata.
+Ik bouw geen Microsoft 365-omgeving en geen kantoornetwerk. Drie testgebruikers zijn genoeg om te laten zien dat het rechtenmodel werkt. Alle documenten in dit lab zijn dummydata. Het lab gaat over de infrastructuur en de beveiliging eromheen, niet over een complete applicatie. De demo-app heeft geen inlog voor medewerkers en gebruikt de API-sleutel niet. Dat de backend bij de documenten en de sleutel kan, laat ik zien met Run Command.
 
 ## Gebruikersrollen
 

@@ -12,7 +12,7 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom.** Alles van het lab staat bij elkaar, zodat ik het in één keer kan opruimen.
 
-**Afweging.** Rechten, policy en kosten kan ik niet per onderdeel scheiden. In een lab is dat niet nodig. In productie zou ik bijvoorbeeld het netwerk in een eigen resource group zetten, met een eigen beheerder.
+**Afweging.** Rechten, policy en kosten per onderdeel regelen wordt lastiger. Het kan wel, met rollen op losse resources en met tags, maar het is minder overzichtelijk. In een lab is dat niet nodig. In productie zou ik bijvoorbeeld het netwerk in een eigen resource group zetten, met een eigen beheerder.
 
 ### 3. Budget op de subscription en niet op het billing account
 
@@ -28,7 +28,7 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 ### 5. Drie subnetten
 
-**Waarom.** Web en app hebben elk andere netwerkregels nodig en een private endpoint hoort niet tussen de VM's.
+**Waarom.** Web en app hebben elk andere netwerkregels nodig. De private endpoints staan in een eigen subnet, zodat hun adressen en regels los staan van die van de VM's. Azure eist dat niet.
 
 **Afweging.** Het geeft iets meer beheer dan één groot subnet.
 
@@ -112,7 +112,7 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 ### 19. Account key access uit
 
-**Waarom.** Een account key geeft volledige toegang tot alle data in het account, zonder dat zichtbaar is wie hem gebruikt. Iedereen met de actie listKeys, zoals een Contributor, kan zo'n key opvragen en daarmee alle documenten lezen. Zonder keys loopt alle toegang via Entra ID en RBAC. Elke actie staat dan op naam in de logs.
+**Waarom.** Een account key geeft volledige toegang tot alle data in het account, zonder dat zichtbaar is wie hem gebruikt. Iedereen met de actie listKeys, zoals een Contributor, kan zo'n key opvragen en daarmee alle documenten lezen. Zonder keys loopt alle toegang via Entra ID en RBAC. Elke actie staat dan in de logs met de identiteit die hem uitvoerde. Bij een managed identity is dat de VM en niet de persoon, zie module 08.
 
 **Afweging.** Account SAS en service SAS werken niet meer, omdat die met de key worden ondertekend. Alleen een user delegation SAS werkt nog. Azure Files via SMB met een key werkt ook niet. Daarom staat de Files-oefening op een apart account.
 
@@ -192,11 +192,11 @@ Hier leg ik vast welke keuzes ik maakte, waarom en wat ik daarvoor inleverde. Ik
 
 **Waarom.** Het lab bevat alleen dummydata en LRS is het goedkoopst. Deze instelling kan alleen veranderen zolang er nog niets in de vault beschermd wordt.
 
-**Afweging.** Valt de regio uit, dan zijn de back-ups niet bereikbaar. Cross Region Restore werkt alleen met GRS. Voor echte klantdata zou ik GRS kiezen.
+**Afweging.** Valt de regio uit, dan zijn de back-ups niet bereikbaar. Cross Region Restore werkt alleen met GRS. Voor echte klantdata hangt de keuze af van wat de klant nodig heeft. Moet herstel ook mogelijk zijn als de hele regio uitvalt, dan is GRS nodig.
 
 ### 33. Enhanced policy, dagelijks en 7 dagen bewaren
 
-**Waarom.** Een back-up van een VM met Trusted launch kan alleen met een Enhanced policy. 7 dagen is genoeg voor een hersteltest.
+**Waarom.** Ik koos een Enhanced policy, omdat mijn VM's Trusted launch gebruiken. Lange tijd was dat daarvoor verplicht. Inmiddels kan het volgens Microsoft ook met een Standard policy. 7 dagen is genoeg voor een hersteltest.
 
 **Afweging.** In productie hangt de bewaartermijn af van wat de klant nodig heeft. Dan komen er vaak wekelijkse en maandelijkse back-ups bij.
 
